@@ -11,13 +11,18 @@
 <title>TalkyTrip: online překlad hovoru · online call translator</title>
 <!-- Náhled odkazu ve WhatsAppu a SMS. Jazyk příjemce tu ještě neznáme. -->
 <meta property="og:title" content="TalkyTrip: online překlad hovoru · online call translator">
+<meta property="og:image" content="https://czech-society.com/img/hovor.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:description" content="Není to běžný telefonát: hovor přes internet s překladem. Not a regular phone call: an internet call with translation.">
 <style>
 :root{color-scheme:light dark;--back:light-dark(#fff,#10151b);--text:light-dark(#14202c,#edf2f7);--soft:light-dark(#566472,#a3b0bd);--blue:#0a63c9;--box:light-dark(#eaf2fd,#1a2531)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--back);color:var(--text);font:19px/1.45 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column}
-main{width:100%;max-width:560px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px;flex:1}
-h1{font-size:28px;line-height:1.2;margin:0}
+main{width:100%;max-width:560px;margin:auto;padding:12px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+#art{display:block;width:100%;max-width:210px;height:auto;margin:0 auto}
+.call #art{display:none}
+h1{text-align:center;font-size:28px;line-height:1.2;margin:0}
 p{margin:0}
 ul{margin:14px 0;padding:0;list-style:none}
 li::before{content:'✓ ';color:var(--blue);font-weight:700}
@@ -26,8 +31,8 @@ small a{color:inherit}
 #mine{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-weight:600}
 select{font:600 20px system-ui;padding:14px;border:2px solid var(--blue);border-radius:14px;background:var(--back);color:var(--text);width:100%}
 .call #mine{margin:0}.call #mine span{display:none}.call select{font-size:17px;padding:10px;border-width:1px}
-#reason{background:var(--box);border-radius:16px;padding:14px 16px;margin-bottom:16px}
-#said,#caller{font-size:24px;font-weight:600;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+#reason{background:var(--box);border-radius:16px;padding:8px 14px;margin-bottom:8px;line-height:1.3}
+#said,#caller{font-size:20px;font-weight:600;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
 #safe{margin-bottom:14px}
 small{color:var(--soft);font-size:16px}
 button{font:600 21px system-ui;padding:18px;border:0;border-radius:16px;background:var(--blue);color:#fff;width:100%}
@@ -55,13 +60,18 @@ button{font:600 21px system-ui;padding:18px;border:0;border-radius:16px;backgrou
 [hidden]{display:none!important}
 button:disabled{opacity:.5}
 #copy{margin:10px 0;background:none;color:var(--blue);border:2px solid var(--blue)}
-#app.second{background:none;color:var(--blue);border:2px solid var(--blue)}
+#app.second{background:none;color:var(--blue);padding:10px;font-size:18px;text-decoration:underline}
+#agree{display:block;margin:14px 0 2px}
+details{margin-top:16px}
+summary{color:var(--blue);font-weight:600;padding:8px 0;cursor:pointer}
+details p,details small{display:block;margin-bottom:12px}
 </style>
 </head>
 <body>
 <main>
+<svg id="art" viewBox="0 0 320 150" role="img" aria-hidden="true" font-family="system-ui,sans-serif"><g transform="translate(14,8)"><rect width="74" height="134" rx="15" fill="#14202c"/><rect x="5" y="5" width="64" height="124" rx="11" fill="#0a63c9"/><rect x="25" y="9" width="24" height="7" rx="3.5" fill="#14202c"/><circle cx="37" cy="52" r="15" fill="#fff"/><path d="M13 100c2-17 12-26 24-26s22 9 24 26z" fill="#fff"/><rect x="14" y="106" width="46" height="17" rx="8.5" fill="#fff"/><text x="37" y="118.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14202c">Ahoj!</text></g><g transform="translate(232,8)"><rect width="74" height="134" rx="15" fill="#14202c"/><rect x="5" y="5" width="64" height="124" rx="11" fill="#1b7f3b"/><rect x="25" y="9" width="24" height="7" rx="3.5" fill="#14202c"/><circle cx="37" cy="52" r="15" fill="#fff"/><path d="M13 100c2-17 12-26 24-26s22 9 24 26z" fill="#fff"/><rect x="14" y="106" width="46" height="17" rx="8.5" fill="#fff"/><text x="37" y="118.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14202c">Hello!</text></g><g fill="none" stroke="#f08a1d" stroke-width="5" stroke-linecap="round"><path d="M104 56h104m-13-12 13 12-13 12"/><path d="M216 98H112m13-12-13 12 13 12"/></g><circle cx="160" cy="77" r="21" fill="#f08a1d"/><text x="160" y="83" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">A⇄Я</text></svg>
 <h1 id="title"></h1>
-<section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="intro"></p><p id="spoken"></p><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="privacy"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></section>
+<section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="spoken"></p><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="agree"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><details><summary id="more"></summary><p id="intro"></p><small id="privacy"></small><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></details></section>
 <div id="state" role="status" hidden></div>
 <div id="lines" aria-live="polite" hidden></div>
 <small id="by" hidden>powered by Google Translate</small>
@@ -72,6 +82,9 @@ button:disabled{opacity:.5}
 if (top !== self) { document.body.replaceChildren(); throw new Error("frame") }
 const TEXTS = {
  "cs": {
+  "join": "Spojit hovor (18+)",
+  "agree": "Klepnutím potvrzuji, že mi je 18 let, a souhlasím: můj hlas jde přes náš server volajícímu a překládá se i přes Google.",
+  "more": "Více informací",
   "safari": "Otevřít v Safari",
   "asking": "Povolte mikrofon, spojuji…",
   "copy": "Zkopírovat odkaz pro Safari",
@@ -79,7 +92,6 @@ const TEXTS = {
   "who": "Volá",
   "title": "Online překlad hovoru",
   "app": "Otevřít v TalkyTrip",
-  "web": "Je mi 18 let a souhlasím, spojit hovor v prohlížeči",
   "get": "Stáhnout TalkyTrip",
   "noapp": "Aplikace se neotevřela? Zatím není v App Storu, pokračujte v prohlížeči.",
   "spoken": "Jazyk hovoru",
@@ -88,7 +100,6 @@ const TEXTS = {
   "operator": "Provozovatel",
   "intro": "Volá vám někdo, kdo nemluví vaším jazykem. Mluvte svým jazykem, on uslyší překlad. Vy uslyšíte překlad jeho slov. Hlas překladu je umělý.",
   "privacy": "Klepnutím souhlasíte: váš hlas půjde přes náš server do telefonu volajícího, tam se přepíše a text se přeloží, i přes Google. Překlad dělá stroj a může být chybný. Hovor nenahráváme.",
-  "join": "Je mi 18 let a souhlasím, spojit hovor",
   "speak": "Mluvte, poslouchám",
   "wait": "Počkejte, mluví překlad",
   "turnFree": "Podržte a mluvte",
@@ -108,6 +119,9 @@ const TEXTS = {
   "safe": "Nechcete mluvit? Stránku prostě zavřete. Nikdy nesdělujte hesla ani číslo karty."
  },
  "en": {
+  "join": "Connect the call (18+)",
+  "agree": "By tapping I confirm I am 18 or over and I agree: my voice goes through our server to the caller and is translated, also by Google.",
+  "more": "More information",
   "safari": "Open in Safari",
   "asking": "Allow the microphone, connecting…",
   "copy": "Copy the link for Safari",
@@ -115,7 +129,6 @@ const TEXTS = {
   "who": "Caller",
   "title": "Online call translation",
   "app": "Open in TalkyTrip",
-  "web": "I am 18 or over and I agree, connect in the browser",
   "get": "Download TalkyTrip",
   "noapp": "The app did not open? It is not in the App Store yet, continue in the browser.",
   "spoken": "Call language",
@@ -124,7 +137,6 @@ const TEXTS = {
   "operator": "Operated by",
   "intro": "Someone who does not speak your language is calling you. Speak your language and they hear a translation. You hear a translation of what they say. The translated voice is artificial.",
   "privacy": "By tapping you agree: your voice goes through our server to the caller’s phone, where it is turned into text and translated, also by Google. The translation is made by a machine and may be wrong. We do not record the call.",
-  "join": "I am 18 or over and I agree, connect the call",
   "speak": "Speak, I’m listening",
   "wait": "Wait, the translation is playing",
   "turnFree": "Hold and speak",
@@ -144,6 +156,9 @@ const TEXTS = {
   "safe": "Do not want to talk? Just close this page. Never share passwords or card numbers."
  },
  "de": {
+  "join": "Anruf verbinden (18+)",
+  "agree": "Mit dem Tippen bestätige ich, mindestens 18 zu sein, und bin einverstanden: Meine Stimme geht über unseren Server zum Anrufer und wird auch mit Google übersetzt.",
+  "more": "Mehr Informationen",
   "safari": "In Safari öffnen",
   "asking": "Mikrofon erlauben, verbinde…",
   "copy": "Link für Safari kopieren",
@@ -151,7 +166,6 @@ const TEXTS = {
   "who": "Es ruft an",
   "title": "Online-Übersetzung von Anrufen",
   "app": "In TalkyTrip öffnen",
-  "web": "Ich bin mindestens 18 und einverstanden, im Browser verbinden",
   "get": "TalkyTrip laden",
   "noapp": "Die App hat sich nicht geöffnet? Sie ist noch nicht im App Store, fahren Sie im Browser fort.",
   "spoken": "Sprache des Anrufs",
@@ -160,7 +174,6 @@ const TEXTS = {
   "operator": "Betreiber",
   "intro": "Jemand, der Ihre Sprache nicht spricht, ruft Sie an. Sprechen Sie Ihre Sprache, die andere Person hört die Übersetzung. Sie hören die Übersetzung ihrer Worte. Die Stimme der Übersetzung ist künstlich.",
   "privacy": "Mit dem Antippen stimmen Sie zu: Ihre Stimme geht über unseren Server zum Telefon der anrufenden Person, wird dort in Text umgewandelt und übersetzt, auch mit Google. Die Übersetzung macht eine Maschine und kann falsch sein. Wir nehmen den Anruf nicht auf.",
-  "join": "Ich bin mindestens 18 und einverstanden, Anruf verbinden",
   "speak": "Sprechen Sie, ich höre zu",
   "wait": "Bitte warten, die Übersetzung läuft",
   "turnFree": "Halten und sprechen",
@@ -180,6 +193,9 @@ const TEXTS = {
   "safe": "Sie möchten nicht sprechen? Schließen Sie einfach die Seite. Nennen Sie nie Passwörter oder Kartennummern."
  },
  "pl": {
+  "join": "Połącz rozmowę (18+)",
+  "agree": "Dotykając potwierdzam, że mam 18 lat, i zgadzam się: mój głos trafia przez nasz serwer do dzwoniącego i jest tłumaczony także przez Google.",
+  "more": "Więcej informacji",
   "safari": "Otwórz w Safari",
   "asking": "Proszę zezwolić na mikrofon, łączę…",
   "copy": "Skopiuj link do Safari",
@@ -187,7 +203,6 @@ const TEXTS = {
   "who": "Dzwoni",
   "title": "Tłumaczenie rozmów online",
   "app": "Otwórz w TalkyTrip",
-  "web": "Mam ukończone 18 lat i zgadzam się, połącz w przeglądarce",
   "get": "Pobierz TalkyTrip",
   "noapp": "Aplikacja się nie otworzyła? Nie ma jej jeszcze w App Store, proszę kontynuować w przeglądarce.",
   "spoken": "Język rozmowy",
@@ -196,7 +211,6 @@ const TEXTS = {
   "operator": "Operator",
   "intro": "Dzwoni do Państwa osoba, która nie mówi w Państwa języku. Proszę mówić w swoim języku, ona usłyszy tłumaczenie. Państwo usłyszą tłumaczenie jej słów. Głos tłumaczenia jest sztuczny.",
   "privacy": "Dotknięcie oznacza zgodę: Państwa głos trafi przez nasz serwer do telefonu dzwoniącego, tam zostanie zamieniony na tekst i przetłumaczony, także przez Google. Tłumaczy maszyna i może się mylić. Nie nagrywamy rozmowy.",
-  "join": "Mam ukończone 18 lat i zgadzam się, połącz",
   "speak": "Proszę mówić, słucham",
   "wait": "Proszę czekać, trwa tłumaczenie",
   "turnFree": "Przytrzymaj i mów",
@@ -216,6 +230,9 @@ const TEXTS = {
   "safe": "Nie chcą Państwo rozmawiać? Wystarczy zamknąć stronę. Proszę nigdy nie podawać haseł ani numeru karty."
  },
  "uk": {
+  "join": "З’єднати дзвінок (18+)",
+  "agree": "Натискаючи, підтверджую, що мені є 18 років, і погоджуюся: мій голос іде через наш сервер тому, хто дзвонить, і перекладається також через Google.",
+  "more": "Докладніше",
   "safari": "Відкрити в Safari",
   "asking": "Дозвольте мікрофон, з’єдную…",
   "copy": "Скопіювати посилання для Safari",
@@ -223,7 +240,6 @@ const TEXTS = {
   "who": "Дзвонить",
   "title": "Онлайн-переклад дзвінка",
   "app": "Відкрити в TalkyTrip",
-  "web": "Мені є 18 років, погоджуюся, з’єднати в браузері",
   "get": "Завантажити TalkyTrip",
   "noapp": "Застосунок не відкрився? Його ще немає в App Store, продовжуйте в браузері.",
   "spoken": "Мова дзвінка",
@@ -232,7 +248,6 @@ const TEXTS = {
   "operator": "Оператор сервісу",
   "intro": "Вам дзвонить людина, яка не розмовляє вашою мовою. Говоріть своєю мовою, вона почує переклад. Ви почуєте переклад її слів. Голос перекладу штучний.",
   "privacy": "Натискаючи, ви погоджуєтеся: ваш голос піде через наш сервер на телефон того, хто дзвонить, там стане текстом і буде перекладений, також через Google. Перекладає машина і може помилятися. Ми не записуємо дзвінок.",
-  "join": "Мені є 18 років, погоджуюся, з’єднати",
   "speak": "Говоріть, я слухаю",
   "wait": "Зачекайте, звучить переклад",
   "turnFree": "Утримуйте й говоріть",
@@ -252,6 +267,9 @@ const TEXTS = {
   "safe": "Не хочете розмовляти? Просто закрийте сторінку. Ніколи не повідомляйте паролі чи номер картки."
  },
  "fr": {
+  "join": "Démarrer l’appel (18+)",
+  "agree": "En touchant, je confirme avoir 18 ans ou plus et j’accepte : ma voix passe par notre serveur jusqu’à l’appelant et est traduite, aussi par Google.",
+  "more": "Plus d’informations",
   "safari": "Ouvrir dans Safari",
   "asking": "Autorisez le micro, connexion…",
   "copy": "Copier le lien pour Safari",
@@ -259,7 +277,6 @@ const TEXTS = {
   "who": "Appelant",
   "title": "Traduction d’appel en ligne",
   "app": "Ouvrir dans TalkyTrip",
-  "web": "J’ai 18 ans ou plus et j’accepte, appeler dans le navigateur",
   "get": "Télécharger TalkyTrip",
   "noapp": "L’application ne s’est pas ouverte ? Elle n’est pas encore dans l’App Store, continuez dans le navigateur.",
   "spoken": "Langue de l’appel",
@@ -268,7 +285,6 @@ const TEXTS = {
   "operator": "Exploitant",
   "intro": "Une personne qui ne parle pas votre langue vous appelle. Parlez votre langue, elle entend la traduction. Vous entendez la traduction de ses paroles. La voix de la traduction est artificielle.",
   "privacy": "En touchant le bouton, vous acceptez : votre voix passe par notre serveur jusqu’au téléphone de l’appelant, où elle est transcrite et traduite, y compris par Google. La traduction est faite par une machine et peut être fausse. Nous n’enregistrons pas l’appel.",
-  "join": "J’ai 18 ans ou plus et j’accepte, démarrer l’appel",
   "speak": "Parlez, j’écoute",
   "wait": "Attendez, la traduction est en cours",
   "turnFree": "Maintenez et parlez",
@@ -288,6 +304,9 @@ const TEXTS = {
   "safe": "Vous ne souhaitez pas parler ? Fermez simplement la page. Ne donnez jamais de mot de passe ni de numéro de carte."
  },
  "ru": {
+  "join": "Соединить (18+)",
+  "agree": "Нажимая, подтверждаю, что мне есть 18 лет, и соглашаюсь: мой голос идёт через наш сервер звонящему и переводится также через Google.",
+  "more": "Подробнее",
   "safari": "Открыть в Safari",
   "asking": "Разрешите микрофон, соединяю…",
   "copy": "Скопировать ссылку для Safari",
@@ -295,7 +314,6 @@ const TEXTS = {
   "who": "Звонит",
   "title": "Онлайн-перевод звонка",
   "app": "Открыть в TalkyTrip",
-  "web": "Мне есть 18 лет, соглашаюсь, соединить в браузере",
   "get": "Скачать TalkyTrip",
   "noapp": "Приложение не открылось? Его ещё нет в App Store, продолжайте в браузере.",
   "spoken": "Язык звонка",
@@ -304,7 +322,6 @@ const TEXTS = {
   "operator": "Оператор сервиса",
   "intro": "Вам звонит человек, который не говорит на вашем языке. Говорите на своём языке, он услышит перевод. Вы услышите перевод его слов. Голос перевода искусственный.",
   "privacy": "Нажимая, вы соглашаетесь: ваш голос пойдёт через наш сервер на телефон звонящего, там станет текстом и будет переведён, в том числе через Google. Переводит машина и может ошибаться. Мы не записываем звонок.",
-  "join": "Мне есть 18 лет, соглашаюсь, соединить",
   "speak": "Говорите, я слушаю",
   "wait": "Подождите, звучит перевод",
   "turnFree": "Удерживайте и говорите",
@@ -324,6 +341,9 @@ const TEXTS = {
   "safe": "Не хотите разговаривать? Просто закройте страницу. Никогда не сообщайте пароли и номер карты."
  },
  "es": {
+  "join": "Conectar la llamada (18+)",
+  "agree": "Al tocar confirmo que tengo 18 años o más y acepto: mi voz pasa por nuestro servidor hasta quien llama y se traduce, también con Google.",
+  "more": "Más información",
   "safari": "Abrir en Safari",
   "asking": "Permita el micrófono, conectando…",
   "copy": "Copiar el enlace para Safari",
@@ -331,7 +351,6 @@ const TEXTS = {
   "who": "Llama",
   "title": "Traducción de llamadas en línea",
   "app": "Abrir en TalkyTrip",
-  "web": "Tengo 18 años o más y acepto, conectar en el navegador",
   "get": "Descargar TalkyTrip",
   "noapp": "¿No se abrió la aplicación? Aún no está en el App Store, continúe en el navegador.",
   "spoken": "Idioma de la llamada",
@@ -340,7 +359,6 @@ const TEXTS = {
   "operator": "Responsable",
   "intro": "Le llama una persona que no habla su idioma. Hable en su idioma y ella oirá la traducción. Usted oirá la traducción de lo que dice. La voz de la traducción es artificial.",
   "privacy": "Al tocar, usted acepta: su voz pasa por nuestro servidor hasta el teléfono de quien llama, donde se convierte en texto y se traduce, también con Google. La traducción la hace una máquina y puede tener errores. No grabamos la llamada.",
-  "join": "Tengo 18 años o más y acepto, conectar la llamada",
   "speak": "Hable, le escucho",
   "wait": "Espere, suena la traducción",
   "turnFree": "Mantenga pulsado y hable",
@@ -360,6 +378,9 @@ const TEXTS = {
   "safe": "¿No quiere hablar? Cierre la página. Nunca comparta contraseñas ni números de tarjeta."
  },
  "it": {
+  "join": "Avvia la chiamata (18+)",
+  "agree": "Toccando confermo di avere almeno 18 anni e accetto: la mia voce passa dal nostro server a chi chiama ed è tradotta, anche con Google.",
+  "more": "Più informazioni",
   "safari": "Apri in Safari",
   "asking": "Consenta il microfono, collegamento…",
   "copy": "Copia il link per Safari",
@@ -367,7 +388,6 @@ const TEXTS = {
   "who": "Chiama",
   "title": "Traduzione di chiamate online",
   "app": "Apri in TalkyTrip",
-  "web": "Ho almeno 18 anni e accetto, collega nel browser",
   "get": "Scarica TalkyTrip",
   "noapp": "L’app non si è aperta? Non è ancora nell’App Store, continui nel browser.",
   "spoken": "Lingua della chiamata",
@@ -376,7 +396,6 @@ const TEXTS = {
   "operator": "Gestore",
   "intro": "La chiama una persona che non parla la sua lingua. Parli la sua lingua, l’altra persona sentirà la traduzione. Lei sentirà la traduzione di ciò che dice. La voce della traduzione è artificiale.",
   "privacy": "Toccando accetta: la sua voce passa dal nostro server al telefono di chi chiama, dove viene trascritta e tradotta, anche con Google. La traduzione è fatta da una macchina e può contenere errori. Non registriamo la chiamata.",
-  "join": "Ho almeno 18 anni e accetto, avvia la chiamata",
   "speak": "Parli, sto ascoltando",
   "wait": "Attenda, è in corso la traduzione",
   "turnFree": "Tenga premuto e parli",
@@ -396,6 +415,9 @@ const TEXTS = {
   "safe": "Non vuole parlare? Chiuda semplicemente la pagina. Non comunichi mai password o numeri di carta."
  },
  "tr": {
+  "join": "Aramayı bağla (18+)",
+  "agree": "Dokunarak 18 yaşında veya daha büyük olduğumu onaylıyor ve kabul ediyorum: sesim sunucumuz üzerinden arayana gider ve Google ile de çevrilir.",
+  "more": "Daha fazla bilgi",
   "safari": "Safari’de aç",
   "asking": "Mikrofona izin verin, bağlanıyor…",
   "copy": "Bağlantıyı Safari için kopyala",
@@ -403,7 +425,6 @@ const TEXTS = {
   "who": "Arayan",
   "title": "Çevrim içi arama çevirisi",
   "app": "TalkyTrip’te aç",
-  "web": "18 yaşındayım veya daha büyüğüm ve kabul ediyorum, tarayıcıda bağlan",
   "get": "TalkyTrip’i indir",
   "noapp": "Uygulama açılmadı mı? Henüz App Store’da değil, tarayıcıda devam edin.",
   "spoken": "Görüşme dili",
@@ -412,7 +433,6 @@ const TEXTS = {
   "operator": "İşleten",
   "intro": "Dilinizi konuşmayan biri sizi arıyor. Kendi dilinizi konuşun, o çeviriyi duyar. Siz de onun sözlerinin çevirisini duyarsınız. Çeviriyi okuyan ses yapaydır.",
   "privacy": "Dokunarak kabul edersiniz: sesiniz sunucumuz üzerinden arayanın telefonuna gider, orada yazıya dökülür ve Google ile de çevrilir. Çeviriyi makine yapar ve hatalı olabilir. Görüşmeyi kaydetmiyoruz.",
-  "join": "18 yaşındayım veya daha büyüğüm ve kabul ediyorum, aramayı bağla",
   "speak": "Konuşun, dinliyorum",
   "wait": "Bekleyin, çeviri okunuyor",
   "turnFree": "Basılı tutun ve konuşun",
@@ -432,6 +452,9 @@ const TEXTS = {
   "safe": "Konuşmak istemiyor musunuz? Sayfayı kapatmanız yeterli. Şifre veya kart numarası asla paylaşmayın."
  },
  "ar": {
+  "join": "بدء المكالمة (18+)",
+  "agree": "بالضغط أؤكد أن عمري 18 عامًا أو أكثر وأوافق: يمر صوتي عبر خادمنا إلى المتصل ويُترجم، بما في ذلك عبر Google.",
+  "more": "مزيد من المعلومات",
   "safari": "فتح في Safari",
   "asking": "اسمح باستخدام الميكروفون، جارٍ الاتصال…",
   "copy": "نسخ الرابط لمتصفح Safari",
@@ -439,7 +462,6 @@ const TEXTS = {
   "who": "المتصل",
   "title": "ترجمة المكالمات عبر الإنترنت",
   "app": "فتح في TalkyTrip",
-  "web": "عمري 18 عامًا أو أكثر وأوافق، الاتصال عبر المتصفح",
   "get": "تنزيل TalkyTrip",
   "noapp": "لم يفتح التطبيق؟ لم يتوفر بعد في App Store، تابع في المتصفح.",
   "spoken": "لغة المكالمة",
@@ -448,7 +470,6 @@ const TEXTS = {
   "operator": "الجهة المشغّلة",
   "intro": "يتصل بك شخص لا يتحدث لغتك. تحدث بلغتك وسيسمع الترجمة، وستسمع أنت ترجمة كلامه. صوت الترجمة اصطناعي.",
   "privacy": "بالضغط فإنك توافق: يمر صوتك عبر خادمنا إلى هاتف المتصل، وهناك يحوَّل إلى نص ويُترجم، بما في ذلك عبر Google. الترجمة آلية وقد تكون خاطئة. نحن لا نسجل المكالمة.",
-  "join": "عمري 18 عامًا أو أكثر وأوافق، بدء المكالمة",
   "speak": "تكلم، أنا أستمع",
   "wait": "انتظر، يتم تشغيل الترجمة",
   "turnFree": "اضغط مطولًا وتكلم",
@@ -480,7 +501,7 @@ document.documentElement.lang = code
 document.title = `TalkyTrip: ${text.title}`
 by('policy').href = `https://talkytrip-hovory-hl6fnattrq-ew.a.run.app/soukromi/${code}`
 document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr'
-for (const id of ['title', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'join', 'app', 'end']) by(id).textContent = text[id]
+for (const id of ['title', 'agree', 'more', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'join', 'app', 'end']) by(id).textContent = text[id]
 for (const reason of text.trust) by('trust').append(Object.assign(document.createElement('li'), { textContent: reason }))
 
 // Jazyk, kterým má druhý mluvit, může být jiný než jazyk jeho telefonu.
@@ -515,7 +536,6 @@ if (/iPhone/.test(navigator.userAgent)) {
   by('app').hidden = false
   // Dokud appka není v obchodě, má ji jen málokdo: tlačítko nesmí vypadat jako hlavní.
   if (!STORE) by('app').className = 'second'
-  by('join').textContent = text.web
   if (STORE) {
     by('get').innerHTML = '<a></a>'
     Object.assign(by('get').firstChild, { href: STORE, textContent: text.get })
