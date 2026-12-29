@@ -600,7 +600,7 @@ function refresh() {
   const linked = socket?.readyState === 1 && here, name = held ? 'talk' : turn
   by('bar').hidden = !linked || !turn
   // Na počítači se dá místo myši držet mezerník.
-  const busy = group && (turn === 'listen' || turn === 'wait')
+  const busy = group && (turn === 'listen' || turn === 'wait') && speaker !== mine
   by('keys').textContent = waiting || busy ? text.queuehint : text.keys
   by('keys').hidden = by('bar').hidden || !(busy || matchMedia('(pointer: fine)').matches)
   by('cancel').hidden = by('bar').hidden || !waiting
@@ -619,7 +619,7 @@ function refresh() {
 const tell = type => { if (socket?.readyState === 1) socket.send(JSON.stringify({ type })) }
 function hold() {
   // Mluví jiný: řeč se nahraje a pošle, až přijde řada.
-  if (group && !waiting && !held && (turn === 'listen' || turn === 'wait') && socket?.readyState === 1) {
+  if (group && !waiting && !held && (turn === 'listen' || turn === 'wait') && speaker !== mine && socket?.readyState === 1) {
     waiting = []
     recording = true
     tell('hold')
