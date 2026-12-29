@@ -47,6 +47,9 @@ button{font:600 21px system-ui;padding:18px;border:0;border-radius:16px;backgrou
 #when{background:var(--box);border-radius:16px;padding:12px;text-align:center;font-weight:700}
 #people{text-align:center;color:var(--soft);font-size:16px}
 #keys{text-align:center}
+#bar.queued{background:#b36b00}
+#queue{text-align:center;font-weight:700;color:light-dark(#8a5200,#ffc266)}
+#cancel{background:none;color:var(--blue);padding:8px;font-size:18px;text-decoration:underline}
 #lines b{display:block;font-size:15px;color:var(--soft)}
 /* V hovoru se stránka neposouvá, jen přepis. Nejnovější věta je největší. */
 .call{height:100dvh}
@@ -86,11 +89,13 @@ details p,details small{display:block;margin-bottom:12px}
 <h1 id="title"></h1>
 <section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="when" hidden></p><p id="spoken"></p><label id="nick" hidden><span></span><input id="me" maxlength="40" autocomplete="name"></label><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="agree"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><small id="devices"></small><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><details><summary id="more"></summary><p id="intro"></p><small id="privacy"></small><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></details></section>
 <p id="people" hidden></p>
+<p id="queue" hidden></p>
 <div id="state" role="status" hidden></div>
 <div id="lines" aria-live="polite" hidden></div>
 <small id="by" hidden>powered by Google Translate</small>
 <small id="keys" hidden></small>
 <button id="bar" hidden></button>
+<button id="cancel" hidden></button>
 </main>
 <script>
 if (top !== self) { document.body.replaceChildren(); throw new Error("frame") }
@@ -125,7 +130,7 @@ const TEXTS = {
   "ended": "Hovor ukončen",
   "invalid": "Odkaz už neplatí, nebo už v hovoru někdo je. Hovor je jen pro dva. Požádejte o nový odkaz.",
   "mic": "Povolte mikrofon a zkuste to znovu. Pokud to nejde, otevřete odkaz v Safari nebo v Chromu.",
-  "end": "Ukončit hovor", "sure": "Potvrdit konec", "devices": "Jde to i na počítači nebo tabletu. Stačí povolit mikrofon.", "nick": "Vaše jméno", "waithost": "Čekáme na pořadatele, ten místnost otevře", "leave": "Odejít z hovoru", "full": "Místnost je plná. Vejdou se nejvýš tři hosté.", "agreeg": "Klepnutím potvrzuji, že mi je 18 let, a souhlasím: můj hlas jde přes náš server pořadateli, překládá se i přes Google a ostatní v místnosti slyší překlad.", "keys": "Držte mezerník nebo tlačítko",
+  "end": "Ukončit hovor", "sure": "Potvrdit konec", "devices": "Jde to i na počítači nebo tabletu. Stačí povolit mikrofon.", "nick": "Vaše jméno", "waithost": "Čekáme na pořadatele, ten místnost otevře", "leave": "Odejít z hovoru", "full": "Místnost je plná. Vejdou se nejvýš tři hosté.", "agreeg": "Klepnutím potvrzuji, že mi je 18 let, a souhlasím: můj hlas jde přes náš server pořadateli, překládá se i přes Google a ostatní v místnosti slyší překlad.", "keys": "Držte mezerník nebo tlačítko", "queued": "Čekáte, pošle se", "cancel": "Zrušit", "queuehint": "Podržte: nahraje se a pošle, až bude volno", "inline": "Čeká odpověď, počkejte",
   "again": "Spojení vypadlo, připojuji znovu…",
   "why": "Proč vám volá",
   "note": "Napsal volající, přeložil stroj.",
@@ -162,7 +167,7 @@ const TEXTS = {
   "ended": "The call has ended",
   "invalid": "This link is no longer valid, or someone is already in the call. A call is for two people only. Ask for a new link.",
   "mic": "Allow the microphone and try again. If it does not work, open the link in Safari or Chrome.",
-  "end": "End call", "sure": "Confirm end", "devices": "It also works on a computer or tablet. Just allow the microphone.", "nick": "Your name", "waithost": "Waiting for the organiser to open the room", "leave": "Leave the call", "full": "The room is full. There is space for three guests.", "agreeg": "By tapping I confirm I am 18 or older and agree: my voice goes through our server to the organiser, is translated also by Google, and the others in the room get the translation.", "keys": "Hold the space bar or the button",
+  "end": "End call", "sure": "Confirm end", "devices": "It also works on a computer or tablet. Just allow the microphone.", "nick": "Your name", "waithost": "Waiting for the organiser to open the room", "leave": "Leave the call", "full": "The room is full. There is space for three guests.", "agreeg": "By tapping I confirm I am 18 or older and agree: my voice goes through our server to the organiser, is translated also by Google, and the others in the room get the translation.", "keys": "Hold the space bar or the button", "queued": "Waiting, it will be sent", "cancel": "Cancel", "queuehint": "Hold: it is recorded and sent when free", "inline": "Answer waiting, please wait",
   "again": "Connection lost, reconnecting…",
   "why": "Why they are calling",
   "note": "Written by the caller, translated by a machine.",
@@ -199,7 +204,7 @@ const TEXTS = {
   "ended": "Der Anruf ist beendet",
   "invalid": "Der Link gilt nicht mehr, oder jemand ist schon im Anruf. Ein Anruf ist nur für zwei. Bitte um einen neuen Link.",
   "mic": "Erlauben Sie das Mikrofon und versuchen Sie es erneut. Wenn es nicht geht, öffnen Sie den Link in Safari oder Chrome.",
-  "end": "Anruf beenden", "sure": "Ende bestätigen", "devices": "Es geht auch am Computer oder Tablet. Erlaube nur das Mikrofon.", "nick": "Dein Name", "waithost": "Warten, bis der Gastgeber den Raum öffnet", "leave": "Anruf verlassen", "full": "Der Raum ist voll. Es passen höchstens drei Gäste hinein.", "agreeg": "Mit dem Tippen bestätige ich, dass ich 18 bin, und stimme zu: Meine Stimme geht über unseren Server zum Gastgeber, wird auch von Google übersetzt, und die anderen im Raum erhalten die Übersetzung.", "keys": "Leertaste oder Taste gedrückt halten",
+  "end": "Anruf beenden", "sure": "Ende bestätigen", "devices": "Es geht auch am Computer oder Tablet. Erlaube nur das Mikrofon.", "nick": "Dein Name", "waithost": "Warten, bis der Gastgeber den Raum öffnet", "leave": "Anruf verlassen", "full": "Der Raum ist voll. Es passen höchstens drei Gäste hinein.", "agreeg": "Mit dem Tippen bestätige ich, dass ich 18 bin, und stimme zu: Meine Stimme geht über unseren Server zum Gastgeber, wird auch von Google übersetzt, und die anderen im Raum erhalten die Übersetzung.", "keys": "Leertaste oder Taste gedrückt halten", "queued": "Du wartest, es wird gesendet", "cancel": "Abbrechen", "queuehint": "Halten: wird aufgenommen und gesendet, sobald frei ist", "inline": "Antwort wartet, bitte warten",
   "again": "Verbindung verloren, ich verbinde neu…",
   "why": "Grund des Anrufs",
   "note": "Von der anrufenden Person geschrieben, maschinell übersetzt.",
@@ -236,7 +241,7 @@ const TEXTS = {
   "ended": "Rozmowa zakończona",
   "invalid": "Link już nie działa albo ktoś już jest w rozmowie. Rozmowa jest tylko dla dwóch osób. Poproś o nowy link.",
   "mic": "Proszę zezwolić na mikrofon i spróbować ponownie. Jeśli to nie działa, proszę otworzyć link w Safari lub Chrome.",
-  "end": "Zakończ rozmowę", "sure": "Potwierdź koniec", "devices": "Działa też na komputerze i tablecie. Wystarczy zezwolić na mikrofon.", "nick": "Twoje imię", "waithost": "Czekamy, aż organizator otworzy pokój", "leave": "Wyjdź z rozmowy", "full": "Pokój jest pełny. Mieści się najwyżej trzech gości.", "agreeg": "Dotykając, potwierdzam, że mam 18 lat, i zgadzam się: mój głos trafia przez nasz serwer do organizatora, jest tłumaczony także przez Google, a pozostali w pokoju dostają tłumaczenie.", "keys": "Przytrzymaj spację lub przycisk",
+  "end": "Zakończ rozmowę", "sure": "Potwierdź koniec", "devices": "Działa też na komputerze i tablecie. Wystarczy zezwolić na mikrofon.", "nick": "Twoje imię", "waithost": "Czekamy, aż organizator otworzy pokój", "leave": "Wyjdź z rozmowy", "full": "Pokój jest pełny. Mieści się najwyżej trzech gości.", "agreeg": "Dotykając, potwierdzam, że mam 18 lat, i zgadzam się: mój głos trafia przez nasz serwer do organizatora, jest tłumaczony także przez Google, a pozostali w pokoju dostają tłumaczenie.", "keys": "Przytrzymaj spację lub przycisk", "queued": "Czekasz, zostanie wysłane", "cancel": "Anuluj", "queuehint": "Przytrzymaj: nagra się i wyśle, gdy będzie wolne", "inline": "Odpowiedź czeka, poczekaj",
   "again": "Utracono połączenie, łączę ponownie…",
   "why": "Powód rozmowy",
   "note": "Napisane przez dzwoniącego, przetłumaczone maszynowo.",
@@ -273,7 +278,7 @@ const TEXTS = {
   "ended": "Дзвінок завершено",
   "invalid": "Посилання вже не діє або в дзвінку вже хтось є. Дзвінок лише для двох. Попросіть нове посилання.",
   "mic": "Дозвольте мікрофон і спробуйте ще раз. Якщо не вдається, відкрийте посилання в Safari або Chrome.",
-  "end": "Завершити дзвінок", "sure": "Підтвердити завершення", "devices": "Працює також на комп’ютері чи планшеті. Лише дозвольте мікрофон.", "nick": "Ваше ім’я", "waithost": "Чекаємо, поки організатор відкриє кімнату", "leave": "Вийти з дзвінка", "full": "Кімната повна. Вміщається щонайбільше троє гостей.", "agreeg": "Натискаючи, підтверджую, що мені є 18 років, і погоджуюся: мій голос іде через наш сервер організатору, перекладається також через Google, а інші в кімнаті отримують переклад.", "keys": "Утримуйте пробіл або кнопку",
+  "end": "Завершити дзвінок", "sure": "Підтвердити завершення", "devices": "Працює також на комп’ютері чи планшеті. Лише дозвольте мікрофон.", "nick": "Ваше ім’я", "waithost": "Чекаємо, поки організатор відкриє кімнату", "leave": "Вийти з дзвінка", "full": "Кімната повна. Вміщається щонайбільше троє гостей.", "agreeg": "Натискаючи, підтверджую, що мені є 18 років, і погоджуюся: мій голос іде через наш сервер організатору, перекладається також через Google, а інші в кімнаті отримують переклад.", "keys": "Утримуйте пробіл або кнопку", "queued": "Чекаєте, буде надіслано", "cancel": "Скасувати", "queuehint": "Утримуйте: запишеться й надішлеться, коли звільниться", "inline": "Відповідь чекає, зачекайте",
   "again": "Зв’язок утрачено, підключаюся знову…",
   "why": "Причина дзвінка",
   "note": "Написав той, хто дзвонить, переклала машина.",
@@ -310,7 +315,7 @@ const TEXTS = {
   "ended": "L’appel est terminé",
   "invalid": "Ce lien n’est plus valable, ou quelqu’un est déjà dans l’appel. Un appel est réservé à deux personnes. Demandez un nouveau lien.",
   "mic": "Autorisez le micro et réessayez. Si cela ne marche pas, ouvrez le lien dans Safari ou Chrome.",
-  "end": "Terminer l’appel", "sure": "Confirmer la fin", "devices": "Fonctionne aussi sur ordinateur ou tablette. Autorisez simplement le micro.", "nick": "Votre nom", "waithost": "En attente de l’ouverture du salon par l’organisateur", "leave": "Quitter l’appel", "full": "Le salon est complet. Trois invités au maximum.", "agreeg": "En touchant, je confirme avoir 18 ans et j’accepte : ma voix passe par notre serveur vers l’organisateur, est aussi traduite par Google, et les autres participants reçoivent la traduction.", "keys": "Maintenez la barre d’espace ou le bouton",
+  "end": "Terminer l’appel", "sure": "Confirmer la fin", "devices": "Fonctionne aussi sur ordinateur ou tablette. Autorisez simplement le micro.", "nick": "Votre nom", "waithost": "En attente de l’ouverture du salon par l’organisateur", "leave": "Quitter l’appel", "full": "Le salon est complet. Trois invités au maximum.", "agreeg": "En touchant, je confirme avoir 18 ans et j’accepte : ma voix passe par notre serveur vers l’organisateur, est aussi traduite par Google, et les autres participants reçoivent la traduction.", "keys": "Maintenez la barre d’espace ou le bouton", "queued": "En attente, ce sera envoyé", "cancel": "Annuler", "queuehint": "Maintenez : enregistré puis envoyé dès que c’est libre", "inline": "Réponse en attente, patientez",
   "again": "Connexion perdue, reconnexion…",
   "why": "Motif de l’appel",
   "note": "Écrit par l’appelant, traduit par une machine.",
@@ -347,7 +352,7 @@ const TEXTS = {
   "ended": "Звонок завершён",
   "invalid": "Ссылка уже не действует, или в звонке уже кто-то есть. Звонок только для двоих. Попросите новую ссылку.",
   "mic": "Разрешите микрофон и попробуйте снова. Если не получается, откройте ссылку в Safari или Chrome.",
-  "end": "Завершить звонок", "sure": "Подтвердить завершение", "devices": "Работает также на компьютере или планшете. Просто разрешите микрофон.", "nick": "Ваше имя", "waithost": "Ждём, пока организатор откроет комнату", "leave": "Выйти из звонка", "full": "Комната заполнена. Помещается не больше трёх гостей.", "agreeg": "Нажимая, подтверждаю, что мне есть 18 лет, и соглашаюсь: мой голос идёт через наш сервер организатору, переводится также через Google, а остальные в комнате получают перевод.", "keys": "Удерживайте пробел или кнопку",
+  "end": "Завершить звонок", "sure": "Подтвердить завершение", "devices": "Работает также на компьютере или планшете. Просто разрешите микрофон.", "nick": "Ваше имя", "waithost": "Ждём, пока организатор откроет комнату", "leave": "Выйти из звонка", "full": "Комната заполнена. Помещается не больше трёх гостей.", "agreeg": "Нажимая, подтверждаю, что мне есть 18 лет, и соглашаюсь: мой голос идёт через наш сервер организатору, переводится также через Google, а остальные в комнате получают перевод.", "keys": "Удерживайте пробел или кнопку", "queued": "Ждёте, будет отправлено", "cancel": "Отменить", "queuehint": "Удерживайте: запишется и отправится, когда освободится", "inline": "Ответ ждёт, подождите",
   "again": "Связь потеряна, подключаюсь снова…",
   "why": "Причина звонка",
   "note": "Написал звонящий, перевела машина.",
@@ -384,7 +389,7 @@ const TEXTS = {
   "ended": "La llamada ha terminado",
   "invalid": "El enlace ya no es válido o alguien ya está en la llamada. La llamada es solo para dos. Pide un enlace nuevo.",
   "mic": "Permita el micrófono e inténtelo de nuevo. Si no funciona, abra el enlace en Safari o Chrome.",
-  "end": "Terminar la llamada", "sure": "Confirmar el fin", "devices": "También funciona en ordenador o tableta. Solo permite el micrófono.", "nick": "Tu nombre", "waithost": "Esperando a que el organizador abra la sala", "leave": "Salir de la llamada", "full": "La sala está llena. Caben como máximo tres invitados.", "agreeg": "Al tocar confirmo que tengo 18 años y acepto: mi voz pasa por nuestro servidor al organizador, se traduce también con Google y los demás de la sala reciben la traducción.", "keys": "Mantén la barra espaciadora o el botón",
+  "end": "Terminar la llamada", "sure": "Confirmar el fin", "devices": "También funciona en ordenador o tableta. Solo permite el micrófono.", "nick": "Tu nombre", "waithost": "Esperando a que el organizador abra la sala", "leave": "Salir de la llamada", "full": "La sala está llena. Caben como máximo tres invitados.", "agreeg": "Al tocar confirmo que tengo 18 años y acepto: mi voz pasa por nuestro servidor al organizador, se traduce también con Google y los demás de la sala reciben la traducción.", "keys": "Mantén la barra espaciadora o el botón", "queued": "En espera, se enviará", "cancel": "Cancelar", "queuehint": "Mantén: se graba y se envía cuando esté libre", "inline": "Respuesta en espera, espera",
   "again": "Conexión perdida, volviendo a conectar…",
   "why": "Motivo de la llamada",
   "note": "Escrito por quien llama, traducido por una máquina.",
@@ -421,7 +426,7 @@ const TEXTS = {
   "ended": "La chiamata è terminata",
   "invalid": "Il link non è più valido o qualcuno è già in chiamata. La chiamata è solo per due. Chiedi un nuovo link.",
   "mic": "Consenta il microfono e riprovi. Se non funziona, apra il link in Safari o Chrome.",
-  "end": "Termina la chiamata", "sure": "Conferma la fine", "devices": "Funziona anche su computer o tablet. Basta consentire il microfono.", "nick": "Il tuo nome", "waithost": "In attesa che l’organizzatore apra la stanza", "leave": "Esci dalla chiamata", "full": "La stanza è piena. Ci stanno al massimo tre ospiti.", "agreeg": "Toccando confermo di avere 18 anni e accetto: la mia voce passa dal nostro server all’organizzatore, è tradotta anche da Google e gli altri nella stanza ricevono la traduzione.", "keys": "Tieni premuta la barra spaziatrice o il pulsante",
+  "end": "Termina la chiamata", "sure": "Conferma la fine", "devices": "Funziona anche su computer o tablet. Basta consentire il microfono.", "nick": "Il tuo nome", "waithost": "In attesa che l’organizzatore apra la stanza", "leave": "Esci dalla chiamata", "full": "La stanza è piena. Ci stanno al massimo tre ospiti.", "agreeg": "Toccando confermo di avere 18 anni e accetto: la mia voce passa dal nostro server all’organizzatore, è tradotta anche da Google e gli altri nella stanza ricevono la traduzione.", "keys": "Tieni premuta la barra spaziatrice o il pulsante", "queued": "In attesa, verrà inviato", "cancel": "Annulla", "queuehint": "Tieni premuto: registra e invia appena libero", "inline": "Risposta in attesa, attendi",
   "again": "Connessione persa, mi ricollego…",
   "why": "Motivo della chiamata",
   "note": "Scritto da chi chiama, tradotto da una macchina.",
@@ -458,7 +463,7 @@ const TEXTS = {
   "ended": "Görüşme bitti",
   "invalid": "Bağlantı artık geçerli değil veya görüşmede zaten biri var. Görüşme yalnızca iki kişiliktir. Yeni bir bağlantı isteyin.",
   "mic": "Mikrofona izin verin ve yeniden deneyin. Olmazsa bağlantıyı Safari veya Chrome’da açın.",
-  "end": "Görüşmeyi bitir", "sure": "Bitirmeyi onayla", "devices": "Bilgisayarda veya tablette de çalışır. Mikrofona izin vermeniz yeterli.", "nick": "Adınız", "waithost": "Düzenleyenin odayı açması bekleniyor", "leave": "Görüşmeden ayrıl", "full": "Oda dolu. En fazla üç konuk sığar.", "agreeg": "Dokunarak 18 yaşında olduğumu onaylıyor ve kabul ediyorum: sesim sunucumuz üzerinden düzenleyene gider, Google ile de çevrilir ve odadakiler çeviriyi alır.", "keys": "Boşluk tuşunu veya düğmeyi basılı tutun",
+  "end": "Görüşmeyi bitir", "sure": "Bitirmeyi onayla", "devices": "Bilgisayarda veya tablette de çalışır. Mikrofona izin vermeniz yeterli.", "nick": "Adınız", "waithost": "Düzenleyenin odayı açması bekleniyor", "leave": "Görüşmeden ayrıl", "full": "Oda dolu. En fazla üç konuk sığar.", "agreeg": "Dokunarak 18 yaşında olduğumu onaylıyor ve kabul ediyorum: sesim sunucumuz üzerinden düzenleyene gider, Google ile de çevrilir ve odadakiler çeviriyi alır.", "keys": "Boşluk tuşunu veya düğmeyi basılı tutun", "queued": "Bekliyorsunuz, gönderilecek", "cancel": "İptal", "queuehint": "Basılı tutun: kaydedilir ve sıra boşalınca gönderilir", "inline": "Yanıt bekliyor, lütfen bekleyin",
   "again": "Bağlantı koptu, yeniden bağlanıyor…",
   "why": "Arama nedeni",
   "note": "Arayan yazdı, makine çevirdi.",
@@ -495,7 +500,7 @@ const TEXTS = {
   "ended": "انتهت المكالمة",
   "invalid": "لم يعد الرابط صالحًا، أو أن شخصًا آخر موجود بالفعل في المكالمة. المكالمة لشخصين فقط. اطلب رابطًا جديدًا.",
   "mic": "اسمح باستخدام الميكروفون وحاول مرة أخرى. إذا لم ينجح ذلك، فافتح الرابط في Safari أو Chrome.",
-  "end": "إنهاء المكالمة", "sure": "تأكيد الإنهاء", "devices": "يعمل أيضًا على الكمبيوتر أو الجهاز اللوحي. ما عليك إلا السماح بالميكروفون.", "nick": "اسمك", "waithost": "بانتظار أن يفتح المنظِّم الغرفة", "leave": "مغادرة المكالمة", "full": "الغرفة ممتلئة. تتسع لثلاثة ضيوف على الأكثر.", "agreeg": "بالنقر أؤكد أن عمري 18 عامًا وأوافق: يمر صوتي عبر خادمنا إلى المنظِّم، ويُترجم أيضًا عبر Google، ويتلقى الآخرون في الغرفة الترجمة.", "keys": "استمر في الضغط على مفتاح المسافة أو الزر",
+  "end": "إنهاء المكالمة", "sure": "تأكيد الإنهاء", "devices": "يعمل أيضًا على الكمبيوتر أو الجهاز اللوحي. ما عليك إلا السماح بالميكروفون.", "nick": "اسمك", "waithost": "بانتظار أن يفتح المنظِّم الغرفة", "leave": "مغادرة المكالمة", "full": "الغرفة ممتلئة. تتسع لثلاثة ضيوف على الأكثر.", "agreeg": "بالنقر أؤكد أن عمري 18 عامًا وأوافق: يمر صوتي عبر خادمنا إلى المنظِّم، ويُترجم أيضًا عبر Google، ويتلقى الآخرون في الغرفة الترجمة.", "keys": "استمر في الضغط على مفتاح المسافة أو الزر", "queued": "أنت في الانتظار، سيُرسَل", "cancel": "إلغاء", "queuehint": "اضغط مطولاً: يُسجَّل ويُرسَل عندما يصبح الدور متاحًا", "inline": "هناك رد ينتظر، يرجى الانتظار",
   "again": "انقطع الاتصال، جارٍ إعادة الاتصال…",
   "why": "سبب الاتصال",
   "note": "كتبه المتصل وترجمته آلة.",
@@ -578,6 +583,9 @@ let socket, audio, stream, key = null, here = false, over = false, playing = fal
 /// Kdo je na řadě, říká server. null = volající má starší appku a mluví se bez střídání.
 let turn = null, held = false, whole = false
 let mine = null, speaker = null, closed = false
+/// Místnost: zvuk nahraný, zatímco mluvil jiný. Je jen v paměti stránky, nejvýš půl minuty.
+let waiting = null, recording = false
+let people = []
 const queue = []
 /// Poslední vteřina před stiskem pruhu. Zůstává ve stránce a odejde, jen když člověk pruh opravdu stiskne.
 let lead = []
@@ -592,7 +600,10 @@ function refresh() {
   const linked = socket?.readyState === 1 && here, name = held ? 'talk' : turn
   by('bar').hidden = !linked || !turn
   // Na počítači se dá místo myši držet mezerník.
-  by('keys').hidden = by('bar').hidden || !matchMedia('(pointer: fine)').matches
+  const busy = group && (turn === 'listen' || turn === 'wait')
+  by('keys').textContent = waiting || busy ? text.queuehint : text.keys
+  by('keys').hidden = by('bar').hidden || !(busy || matchMedia('(pointer: fine)').matches)
+  by('cancel').hidden = by('bar').hidden || !waiting
   // Uprostřed věty by se změna jazyka ztratila.
   by('tongue').disabled = linked && name !== 'free' && name !== 'theirs'
   by('state').hidden = linked && Boolean(turn)
@@ -600,9 +611,20 @@ function refresh() {
   if (!turn) return show(playing ? 'wait' : 'speak')
   by('bar').className = name
   by('bar').textContent = text[`turn${name[0].toUpperCase()}${name.slice(1)}`]
+  if (waiting) {
+    by('bar').className = 'queued'
+    by('bar').textContent = text.queued
+  }
 }
 const tell = type => { if (socket?.readyState === 1) socket.send(JSON.stringify({ type })) }
 function hold() {
+  // Mluví jiný: řeč se nahraje a pošle, až přijde řada.
+  if (group && !waiting && !held && (turn === 'listen' || turn === 'wait') && socket?.readyState === 1) {
+    waiting = []
+    recording = true
+    tell('hold')
+    return refresh()
+  }
   if (turn !== 'free' || held || playing) return
   held = true
   tell('hold')
@@ -611,6 +633,7 @@ function hold() {
 }
 // Konec posledního slova je ještě na cestě z mikrofonu.
 function release() {
+  if (recording) return setTimeout(() => { recording = false }, 250)
   if (!held) return
   setTimeout(() => {
     if (!held) return
@@ -619,6 +642,26 @@ function release() {
     tell('release')
     refresh()
   }, 250)
+}
+function drop() {
+  waiting = null
+  recording = false
+}
+// Přišla řada: nahraná řeč odejde. Kdo ještě drží, mluví rovnou dál.
+function deliver() {
+  const sound = waiting, still = recording
+  drop()
+  for (const data of sound) socket.send(data)
+  if (still) held = true
+  else {
+    turn = 'wait'
+    tell('release')
+  }
+}
+by('cancel').onclick = () => {
+  drop()
+  tell('cancel')
+  refresh()
 }
 // Slovo se předá, až druhý celý překlad doslechl.
 function settle() {
@@ -633,7 +676,8 @@ function finish(name) {
   show(name)
   by('state').className = 'over'
   by('before').hidden = by('mine').hidden = by('bar').hidden = by('keys').hidden = by('end').hidden = true
-  by('people').hidden = true
+  by('people').hidden = by('cancel').hidden = by('queue').hidden = true
+  drop()
   stream?.getTracks().forEach(track => track.stop())
   audio?.close()
   socket?.close()
@@ -680,7 +724,12 @@ function connect() {
     const message = JSON.parse(data)
     if (message.type === 'in') { key = message.key; here = message.here; mine = message.id; tries = 0; closed = false }
     if (message.type === 'closed') closed = true
+    if (message.type === 'queue') {
+      by('queue').textContent = `⏳ ${text.inline}: ${message.ids.map((id, place) => `${place + 1}. ${people.find(person => person.id === id)?.name || '…'}`).join(', ')}`
+      by('queue').hidden = !message.ids.length
+    }
     if (message.type === 'people') {
+      people = message.people
       here = message.people.some(person => person.id === 'h' && person.here)
       by('people').textContent = message.people.map(person => `${person.here ? '●' : '○'} ${person.name || '…'} (${person.language})`).join(' · ')
       by('people').hidden = false
@@ -692,6 +741,7 @@ function connect() {
       if (message.who) speaker = message.who
       turn = message.turn
       if (turn !== 'free' && turn !== 'talk') held = false
+      if (turn === 'talk' && waiting) deliver()
     }
     if (message.type === 'done') { whole = true; settle() }
     if (message.type === 'end') return finish(message.reason === 'neplati' ? 'invalid' : message.reason === 'plno' ? 'full' : 'ended')
@@ -718,6 +768,7 @@ function connect() {
     if (over) return
     turn = null
     held = whole = false
+    drop()
     refresh()
     // Místnost ještě není otevřená, zeptá se znovu a nevzdává to.
     if (closed) return setTimeout(connect, 5000)
@@ -818,6 +869,7 @@ by('join').onclick = async () => {
   const mic = new AudioWorkletNode(audio, 'mic', { numberOfOutputs: 0 })
   audio.createMediaStreamSource(stream).connect(mic)
   mic.port.onmessage = ({ data }) => {
+    if (recording && waiting.length < 300) waiting.push(data)
     if (turn && !held) lead = turn === 'free' && !playing ? [...lead, data].slice(-10) : []
     if ((turn ? held : here && !playing) && socket?.readyState === 1 && socket.bufferedAmount < 200000) socket.send(data)
   }
