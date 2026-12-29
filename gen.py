@@ -34,3 +34,18 @@ def line(t):
 for lang, root in (('cs', 'cs/app/talkytrip/soukromi'), ('en', 'app/talkytrip/soukromi'), *((c, f'app/talkytrip/soukromi/{c}') for c in ('de', 'pl', 'es', 'fr', 'ru', 'uk'))):
     lines = [l for l in open(f'{app}/App/Legal/soukromi-eu-{lang}.txt').read().split('\n') if l.strip()]
     page(f'{root}/index.html', lang, re.sub('^#+ | TalkyTrip', '', lines[0]).strip(), ''.join(line(l) for l in lines))
+
+# Stránka hovoru na našem webu: stejná jako na serveru, jen volá server na jeho adrese.
+SERVER = 'talkytrip-hovory-hl6fnattrq-ew.a.run.app'
+s = open(app + '/Server/call.html').read()
+def sub(a, b):
+    global s
+    assert s.count(a) == 1, a
+    s = s.replace(a, b)
+sub("`${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/hovor`", f"'wss://{SERVER}/hovor'")
+sub("`/soukromi/${code}`", f"`https://{SERVER}/soukromi/${{code}}`")
+sub('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; worker-src blob:; style-src \'unsafe-inline\'; connect-src wss://' + SERVER + '; base-uri \'none\'">\n<meta name="referrer" content="no-referrer">\n<meta name="robots" content="noindex">\n')
+# Cizí stránka si hovor nesmí vložit do rámečku.
+sub('<script>\n', '<script>\nif (top !== self) { document.body.replaceChildren(); throw new Error("frame") }\n')
+os.makedirs('hovor', exist_ok=True)
+open('hovor/index.html', 'w').write(s)

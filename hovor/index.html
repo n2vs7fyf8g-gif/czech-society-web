@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src wss://talkytrip-hovory-hl6fnattrq-ew.a.run.app; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<!-- Překladač prohlížeče by přepisoval i věty z hovoru, stránka má texty v jazyce čtenáře sama. -->
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TalkyTrip</title>
+<style>
+:root{color-scheme:light dark;--back:light-dark(#fff,#10151b);--text:light-dark(#14202c,#edf2f7);--soft:light-dark(#566472,#a3b0bd);--blue:#0a63c9;--box:light-dark(#eaf2fd,#1a2531)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--back);color:var(--text);font:19px/1.45 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column}
+main{width:100%;max-width:560px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px;flex:1}
+h1{font-size:28px;line-height:1.2;margin:0}
+p{margin:0}
+ul{margin:14px 0;padding:0;list-style:none}
+li::before{content:'✓ ';color:var(--blue);font-weight:700}
+small a{color:inherit}
+#spoken{margin-top:10px;font-weight:600}
+#mine{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-weight:600}
+select{font:600 20px system-ui;padding:14px;border:2px solid var(--blue);border-radius:14px;background:var(--back);color:var(--text);width:100%}
+.call #mine{margin:0}.call #mine span{display:none}.call select{font-size:17px;padding:10px;border-width:1px}
+#reason{background:var(--box);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+#said,#caller{font-size:24px;font-weight:600;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+#safe{margin-bottom:14px}
+small{color:var(--soft);font-size:16px}
+button{font:600 21px system-ui;padding:18px;border:0;border-radius:16px;background:var(--blue);color:#fff;width:100%}
+#privacy{display:block;margin:12px 0 4px}
+#safari,#app{display:block;margin-top:10px;padding:18px;border-radius:16px;background:var(--blue);color:#fff;font:600 21px system-ui;text-align:center;text-decoration:none}
+#get{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--box)}
+#get a{display:block;margin-top:8px;font-weight:600;color:var(--blue)}
+#join{margin:14px 0 4px}
+/* V hovoru se stránka neposouvá, jen přepis. Nejnovější věta je největší. */
+.call{height:100dvh}
+.call main{min-height:0;gap:12px;padding:16px 20px}
+.call h1{display:none}
+#end{background:transparent;color:light-dark(#b3261e,#ff8a80);padding:12px;box-shadow:inset 0 0 0 2px currentColor}
+#state{font-size:24px;font-weight:700;padding:18px;border-radius:16px;background:var(--box);text-align:center}
+#state.speak{background:#1b7f3b;color:#fff}
+/* Podrž a mluv: zelený pruh smí mluvit, červený jen poslouchá. */
+#bar{min-height:96px;background:#b3261e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bar.free,#bar.talk{background:#1b7f3b}
+#bar.talk{box-shadow:inset 0 0 0 6px #7ee29b}
+#lines{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;font-size:20px;min-height:0}
+#lines p{background:var(--box);border-radius:14px;padding:12px 16px;color:var(--soft)}
+#lines small{display:block;font-weight:400}
+#lines .mine{align-self:flex-end;background:transparent;box-shadow:inset 0 0 0 1px var(--box);text-align:end}
+#lines .new{font-size:28px;font-weight:600;line-height:1.3;color:var(--text)}
+[hidden]{display:none!important}
+button:disabled{opacity:.5}
+#copy{margin:10px 0;background:none;color:var(--blue);border:2px solid var(--blue)}
+#app.second{background:none;color:var(--blue);border:2px solid var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="intro"></p><p id="spoken"></p><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="privacy"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></section>
+<div id="state" role="status" hidden></div>
+<div id="lines" aria-live="polite" hidden></div>
+<small id="by" hidden>powered by Google Translate</small>
+<button id="bar" hidden></button>
+<button id="end" hidden></button>
+</main>
+<script>
+if (top !== self) { document.body.replaceChildren(); throw new Error("frame") }
+const TEXTS = {
+ "cs": {
+  "safari": "Otevřít v Safari",
+  "asking": "Povolte mikrofon, spojuji…",
+  "copy": "Zkopírovat odkaz pro Safari",
+  "copied": "Zkopírováno. Otevřete Safari a odkaz vložte.",
+  "who": "Volá",
+  "title": "Hovor s překladem",
+  "app": "Otevřít v TalkyTrip",
+  "web": "Je mi 18 let a souhlasím, spojit hovor v prohlížeči",
+  "get": "Stáhnout TalkyTrip",
+  "noapp": "Aplikace se neotevřela? Zatím není v App Storu, pokračujte v prohlížeči.",
+  "spoken": "Jazyk hovoru",
+  "mine": "Mluvím jazykem",
+  "trust": ["Nic neinstalujete ani se neregistrujete", "Neplatíte nic, hovor platí jen volající", "Spojení je šifrované. Zvuk ani text u nás neukládáme, přepis zůstane volajícímu v telefonu"],
+  "operator": "Provozovatel",
+  "intro": "Volá vám někdo, kdo nemluví vaším jazykem. Mluvte svým jazykem, on uslyší překlad. Vy uslyšíte překlad jeho slov. Hlas překladu je umělý.",
+  "privacy": "Klepnutím souhlasíte: váš hlas půjde přes náš server do telefonu volajícího, tam se přepíše a text se přeloží, i přes Google. Překlad dělá stroj a může být chybný. Hovor nenahráváme.",
+  "join": "Je mi 18 let a souhlasím, spojit hovor",
+  "speak": "Mluvte, poslouchám",
+  "wait": "Počkejte, mluví překlad",
+  "turnFree": "Podržte a mluvte",
+  "turnTalk": "Mluvte, pak pusťte",
+  "turnListen": "Druhý mluví, poslouchejte",
+  "turnWait": "Překládám…",
+  "turnTheirs": "Teď je na řadě druhý",
+  "waiting": "Čekám na druhého…",
+  "ended": "Hovor skončil",
+  "invalid": "Odkaz už neplatí. Požádejte o nový.",
+  "mic": "Povolte mikrofon a zkuste to znovu. Pokud to nejde, otevřete odkaz v Safari nebo v Chromu.",
+  "end": "Ukončit",
+  "again": "Spojení vypadlo, připojuji znovu…",
+  "why": "Proč vám volá",
+  "note": "Napsal volající, přeložil stroj.",
+  "policy": "Zásady soukromí",
+  "safe": "Nechcete mluvit? Stránku prostě zavřete. Nikdy nesdělujte hesla ani číslo karty."
+ },
+ "en": {
+  "safari": "Open in Safari",
+  "asking": "Allow the microphone, connecting…",
+  "copy": "Copy the link for Safari",
+  "copied": "Copied. Open Safari and paste the link.",
+  "who": "Caller",
+  "title": "Translated call",
+  "app": "Open in TalkyTrip",
+  "web": "I am 18 or over and I agree, connect in the browser",
+  "get": "Download TalkyTrip",
+  "noapp": "The app did not open? It is not in the App Store yet, continue in the browser.",
+  "spoken": "Call language",
+  "mine": "I speak",
+  "trust": ["Nothing to install, no registration", "You pay nothing, only the caller pays", "The connection is encrypted. We store neither audio nor text, the transcript stays on the caller’s phone"],
+  "operator": "Operated by",
+  "intro": "Someone who does not speak your language is calling you. Speak your language and they hear a translation. You hear a translation of what they say. The translated voice is artificial.",
+  "privacy": "By tapping you agree: your voice goes through our server to the caller’s phone, where it is turned into text and translated, also by Google. The translation is made by a machine and may be wrong. We do not record the call.",
+  "join": "I am 18 or over and I agree, connect the call",
+  "speak": "Speak, I’m listening",
+  "wait": "Wait, the translation is playing",
+  "turnFree": "Hold and speak",
+  "turnTalk": "Speak, then let go",
+  "turnListen": "The other person is speaking",
+  "turnWait": "Translating…",
+  "turnTheirs": "It is the other person’s turn",
+  "waiting": "Waiting for the other person…",
+  "ended": "The call has ended",
+  "invalid": "This link is no longer valid. Ask for a new one.",
+  "mic": "Allow the microphone and try again. If it does not work, open the link in Safari or Chrome.",
+  "end": "End call",
+  "again": "Connection lost, reconnecting…",
+  "why": "Why they are calling",
+  "note": "Written by the caller, translated by a machine.",
+  "policy": "Privacy policy",
+  "safe": "Do not want to talk? Just close this page. Never share passwords or card numbers."
+ },
+ "de": {
+  "safari": "In Safari öffnen",
+  "asking": "Mikrofon erlauben, verbinde…",
+  "copy": "Link für Safari kopieren",
+  "copied": "Kopiert. Öffnen Sie Safari und fügen Sie den Link ein.",
+  "who": "Es ruft an",
+  "title": "Anruf mit Übersetzung",
+  "app": "In TalkyTrip öffnen",
+  "web": "Ich bin mindestens 18 und einverstanden, im Browser verbinden",
+  "get": "TalkyTrip laden",
+  "noapp": "Die App hat sich nicht geöffnet? Sie ist noch nicht im App Store, fahren Sie im Browser fort.",
+  "spoken": "Sprache des Anrufs",
+  "mine": "Ich spreche",
+  "trust": ["Keine Installation, keine Registrierung", "Sie zahlen nichts, nur wer anruft, zahlt", "Die Verbindung ist verschlüsselt. Wir speichern weder Ton noch Text, die Mitschrift bleibt im Telefon der anrufenden Person"],
+  "operator": "Betreiber",
+  "intro": "Jemand, der Ihre Sprache nicht spricht, ruft Sie an. Sprechen Sie Ihre Sprache, die andere Person hört die Übersetzung. Sie hören die Übersetzung ihrer Worte. Die Stimme der Übersetzung ist künstlich.",
+  "privacy": "Mit dem Antippen stimmen Sie zu: Ihre Stimme geht über unseren Server zum Telefon der anrufenden Person, wird dort in Text umgewandelt und übersetzt, auch mit Google. Die Übersetzung macht eine Maschine und kann falsch sein. Wir nehmen den Anruf nicht auf.",
+  "join": "Ich bin mindestens 18 und einverstanden, Anruf verbinden",
+  "speak": "Sprechen Sie, ich höre zu",
+  "wait": "Bitte warten, die Übersetzung läuft",
+  "turnFree": "Halten und sprechen",
+  "turnTalk": "Sprechen, dann loslassen",
+  "turnListen": "Die andere Person spricht",
+  "turnWait": "Wird übersetzt…",
+  "turnTheirs": "Jetzt ist die andere Person dran",
+  "waiting": "Warte auf die andere Person…",
+  "ended": "Der Anruf ist beendet",
+  "invalid": "Der Link ist nicht mehr gültig. Bitten Sie um einen neuen.",
+  "mic": "Erlauben Sie das Mikrofon und versuchen Sie es erneut. Wenn es nicht geht, öffnen Sie den Link in Safari oder Chrome.",
+  "end": "Beenden",
+  "again": "Verbindung verloren, ich verbinde neu…",
+  "why": "Grund des Anrufs",
+  "note": "Von der anrufenden Person geschrieben, maschinell übersetzt.",
+  "policy": "Datenschutzerklärung",
+  "safe": "Sie möchten nicht sprechen? Schließen Sie einfach die Seite. Nennen Sie nie Passwörter oder Kartennummern."
+ },
+ "pl": {
+  "safari": "Otwórz w Safari",
+  "asking": "Proszę zezwolić na mikrofon, łączę…",
+  "copy": "Skopiuj link do Safari",
+  "copied": "Skopiowano. Proszę otworzyć Safari i wkleić link.",
+  "who": "Dzwoni",
+  "title": "Rozmowa z tłumaczeniem",
+  "app": "Otwórz w TalkyTrip",
+  "web": "Mam ukończone 18 lat i zgadzam się, połącz w przeglądarce",
+  "get": "Pobierz TalkyTrip",
+  "noapp": "Aplikacja się nie otworzyła? Nie ma jej jeszcze w App Store, proszę kontynuować w przeglądarce.",
+  "spoken": "Język rozmowy",
+  "mine": "Mówię w języku",
+  "trust": ["Bez instalacji i bez rejestracji", "Nic Państwo nie płacą, płaci tylko dzwoniący", "Połączenie jest szyfrowane. Nie zapisujemy dźwięku ani tekstu, zapis zostaje w telefonie osoby dzwoniącej"],
+  "operator": "Operator",
+  "intro": "Dzwoni do Państwa osoba, która nie mówi w Państwa języku. Proszę mówić w swoim języku, ona usłyszy tłumaczenie. Państwo usłyszą tłumaczenie jej słów. Głos tłumaczenia jest sztuczny.",
+  "privacy": "Dotknięcie oznacza zgodę: Państwa głos trafi przez nasz serwer do telefonu dzwoniącego, tam zostanie zamieniony na tekst i przetłumaczony, także przez Google. Tłumaczy maszyna i może się mylić. Nie nagrywamy rozmowy.",
+  "join": "Mam ukończone 18 lat i zgadzam się, połącz",
+  "speak": "Proszę mówić, słucham",
+  "wait": "Proszę czekać, trwa tłumaczenie",
+  "turnFree": "Przytrzymaj i mów",
+  "turnTalk": "Mów, potem puść",
+  "turnListen": "Druga osoba mówi",
+  "turnWait": "Tłumaczę…",
+  "turnTheirs": "Teraz kolej drugiej osoby",
+  "waiting": "Czekam na drugą osobę…",
+  "ended": "Rozmowa zakończona",
+  "invalid": "Link jest już nieważny. Proszę poprosić o nowy.",
+  "mic": "Proszę zezwolić na mikrofon i spróbować ponownie. Jeśli to nie działa, proszę otworzyć link w Safari lub Chrome.",
+  "end": "Zakończ",
+  "again": "Utracono połączenie, łączę ponownie…",
+  "why": "Powód rozmowy",
+  "note": "Napisane przez dzwoniącego, przetłumaczone maszynowo.",
+  "policy": "Polityka prywatności",
+  "safe": "Nie chcą Państwo rozmawiać? Wystarczy zamknąć stronę. Proszę nigdy nie podawać haseł ani numeru karty."
+ },
+ "uk": {
+  "safari": "Відкрити в Safari",
+  "asking": "Дозвольте мікрофон, з’єдную…",
+  "copy": "Скопіювати посилання для Safari",
+  "copied": "Скопійовано. Відкрийте Safari і вставте посилання.",
+  "who": "Дзвонить",
+  "title": "Дзвінок із перекладом",
+  "app": "Відкрити в TalkyTrip",
+  "web": "Мені є 18 років, погоджуюся, з’єднати в браузері",
+  "get": "Завантажити TalkyTrip",
+  "noapp": "Застосунок не відкрився? Його ще немає в App Store, продовжуйте в браузері.",
+  "spoken": "Мова дзвінка",
+  "mine": "Я розмовляю мовою",
+  "trust": ["Нічого не треба встановлювати чи реєструватися", "Ви нічого не платите, платить лише той, хто дзвонить", "З’єднання зашифроване. Ми не зберігаємо ні звук, ні текст, розшифровка залишається в телефоні того, хто дзвонить"],
+  "operator": "Оператор сервісу",
+  "intro": "Вам дзвонить людина, яка не розмовляє вашою мовою. Говоріть своєю мовою, вона почує переклад. Ви почуєте переклад її слів. Голос перекладу штучний.",
+  "privacy": "Натискаючи, ви погоджуєтеся: ваш голос піде через наш сервер на телефон того, хто дзвонить, там стане текстом і буде перекладений, також через Google. Перекладає машина і може помилятися. Ми не записуємо дзвінок.",
+  "join": "Мені є 18 років, погоджуюся, з’єднати",
+  "speak": "Говоріть, я слухаю",
+  "wait": "Зачекайте, звучить переклад",
+  "turnFree": "Утримуйте й говоріть",
+  "turnTalk": "Говоріть, потім відпустіть",
+  "turnListen": "Співрозмовник говорить",
+  "turnWait": "Перекладаю…",
+  "turnTheirs": "Зараз черга співрозмовника",
+  "waiting": "Чекаю на співрозмовника…",
+  "ended": "Дзвінок завершено",
+  "invalid": "Посилання вже не діє. Попросіть нове.",
+  "mic": "Дозвольте мікрофон і спробуйте ще раз. Якщо не вдається, відкрийте посилання в Safari або Chrome.",
+  "end": "Завершити",
+  "again": "Зв’язок утрачено, підключаюся знову…",
+  "why": "Причина дзвінка",
+  "note": "Написав той, хто дзвонить, переклала машина.",
+  "policy": "Політика приватності",
+  "safe": "Не хочете розмовляти? Просто закрийте сторінку. Ніколи не повідомляйте паролі чи номер картки."
+ },
+ "fr": {
+  "safari": "Ouvrir dans Safari",
+  "asking": "Autorisez le micro, connexion…",
+  "copy": "Copier le lien pour Safari",
+  "copied": "Copié. Ouvrez Safari et collez le lien.",
+  "who": "Appelant",
+  "title": "Appel traduit",
+  "app": "Ouvrir dans TalkyTrip",
+  "web": "J’ai 18 ans ou plus et j’accepte, appeler dans le navigateur",
+  "get": "Télécharger TalkyTrip",
+  "noapp": "L’application ne s’est pas ouverte ? Elle n’est pas encore dans l’App Store, continuez dans le navigateur.",
+  "spoken": "Langue de l’appel",
+  "mine": "Je parle",
+  "trust": ["Rien à installer, aucune inscription", "Vous ne payez rien, seul l’appelant paie", "La connexion est chiffrée. Nous ne conservons ni le son ni le texte, la transcription reste sur le téléphone de l’appelant"],
+  "operator": "Exploitant",
+  "intro": "Une personne qui ne parle pas votre langue vous appelle. Parlez votre langue, elle entend la traduction. Vous entendez la traduction de ses paroles. La voix de la traduction est artificielle.",
+  "privacy": "En touchant le bouton, vous acceptez : votre voix passe par notre serveur jusqu’au téléphone de l’appelant, où elle est transcrite et traduite, y compris par Google. La traduction est faite par une machine et peut être fausse. Nous n’enregistrons pas l’appel.",
+  "join": "J’ai 18 ans ou plus et j’accepte, démarrer l’appel",
+  "speak": "Parlez, j’écoute",
+  "wait": "Attendez, la traduction est en cours",
+  "turnFree": "Maintenez et parlez",
+  "turnTalk": "Parlez, puis relâchez",
+  "turnListen": "L’autre personne parle",
+  "turnWait": "Traduction en cours…",
+  "turnTheirs": "C’est au tour de l’autre personne",
+  "waiting": "En attente de l’autre personne…",
+  "ended": "L’appel est terminé",
+  "invalid": "Ce lien n’est plus valable. Demandez-en un nouveau.",
+  "mic": "Autorisez le micro et réessayez. Si cela ne marche pas, ouvrez le lien dans Safari ou Chrome.",
+  "end": "Terminer",
+  "again": "Connexion perdue, reconnexion…",
+  "why": "Motif de l’appel",
+  "note": "Écrit par l’appelant, traduit par une machine.",
+  "policy": "Politique de confidentialité",
+  "safe": "Vous ne souhaitez pas parler ? Fermez simplement la page. Ne donnez jamais de mot de passe ni de numéro de carte."
+ },
+ "ru": {
+  "safari": "Открыть в Safari",
+  "asking": "Разрешите микрофон, соединяю…",
+  "copy": "Скопировать ссылку для Safari",
+  "copied": "Скопировано. Откройте Safari и вставьте ссылку.",
+  "who": "Звонит",
+  "title": "Звонок с переводом",
+  "app": "Открыть в TalkyTrip",
+  "web": "Мне есть 18 лет, соглашаюсь, соединить в браузере",
+  "get": "Скачать TalkyTrip",
+  "noapp": "Приложение не открылось? Его ещё нет в App Store, продолжайте в браузере.",
+  "spoken": "Язык звонка",
+  "mine": "Я говорю на языке",
+  "trust": ["Ничего не нужно устанавливать и регистрировать", "Вы ничего не платите, платит только звонящий", "Соединение зашифровано. Мы не храним ни звук, ни текст, расшифровка остаётся в телефоне звонящего"],
+  "operator": "Оператор сервиса",
+  "intro": "Вам звонит человек, который не говорит на вашем языке. Говорите на своём языке, он услышит перевод. Вы услышите перевод его слов. Голос перевода искусственный.",
+  "privacy": "Нажимая, вы соглашаетесь: ваш голос пойдёт через наш сервер на телефон звонящего, там станет текстом и будет переведён, в том числе через Google. Переводит машина и может ошибаться. Мы не записываем звонок.",
+  "join": "Мне есть 18 лет, соглашаюсь, соединить",
+  "speak": "Говорите, я слушаю",
+  "wait": "Подождите, звучит перевод",
+  "turnFree": "Удерживайте и говорите",
+  "turnTalk": "Говорите, потом отпустите",
+  "turnListen": "Собеседник говорит",
+  "turnWait": "Перевожу…",
+  "turnTheirs": "Сейчас очередь собеседника",
+  "waiting": "Жду собеседника…",
+  "ended": "Звонок завершён",
+  "invalid": "Ссылка больше не действует. Попросите новую.",
+  "mic": "Разрешите микрофон и попробуйте снова. Если не получается, откройте ссылку в Safari или Chrome.",
+  "end": "Завершить",
+  "again": "Связь потеряна, подключаюсь снова…",
+  "why": "Причина звонка",
+  "note": "Написал звонящий, перевела машина.",
+  "policy": "Политика конфиденциальности",
+  "safe": "Не хотите разговаривать? Просто закройте страницу. Никогда не сообщайте пароли и номер карты."
+ },
+ "es": {
+  "safari": "Abrir en Safari",
+  "asking": "Permita el micrófono, conectando…",
+  "copy": "Copiar el enlace para Safari",
+  "copied": "Copiado. Abra Safari y pegue el enlace.",
+  "who": "Llama",
+  "title": "Llamada con traducción",
+  "app": "Abrir en TalkyTrip",
+  "web": "Tengo 18 años o más y acepto, conectar en el navegador",
+  "get": "Descargar TalkyTrip",
+  "noapp": "¿No se abrió la aplicación? Aún no está en el App Store, continúe en el navegador.",
+  "spoken": "Idioma de la llamada",
+  "mine": "Hablo",
+  "trust": ["Sin instalar nada y sin registrarse", "Usted no paga nada, solo paga quien llama", "La conexión está cifrada. No guardamos ni el audio ni el texto, la transcripción se queda en el teléfono de quien llama"],
+  "operator": "Responsable",
+  "intro": "Le llama una persona que no habla su idioma. Hable en su idioma y ella oirá la traducción. Usted oirá la traducción de lo que dice. La voz de la traducción es artificial.",
+  "privacy": "Al tocar, usted acepta: su voz pasa por nuestro servidor hasta el teléfono de quien llama, donde se convierte en texto y se traduce, también con Google. La traducción la hace una máquina y puede tener errores. No grabamos la llamada.",
+  "join": "Tengo 18 años o más y acepto, conectar la llamada",
+  "speak": "Hable, le escucho",
+  "wait": "Espere, suena la traducción",
+  "turnFree": "Mantenga pulsado y hable",
+  "turnTalk": "Hable y luego suelte",
+  "turnListen": "La otra persona está hablando",
+  "turnWait": "Traduciendo…",
+  "turnTheirs": "Ahora le toca a la otra persona",
+  "waiting": "Esperando a la otra persona…",
+  "ended": "La llamada ha terminado",
+  "invalid": "El enlace ya no es válido. Pida uno nuevo.",
+  "mic": "Permita el micrófono e inténtelo de nuevo. Si no funciona, abra el enlace en Safari o Chrome.",
+  "end": "Terminar",
+  "again": "Conexión perdida, volviendo a conectar…",
+  "why": "Motivo de la llamada",
+  "note": "Escrito por quien llama, traducido por una máquina.",
+  "policy": "Política de privacidad",
+  "safe": "¿No quiere hablar? Cierre la página. Nunca comparta contraseñas ni números de tarjeta."
+ },
+ "it": {
+  "safari": "Apri in Safari",
+  "asking": "Consenta il microfono, collegamento…",
+  "copy": "Copia il link per Safari",
+  "copied": "Copiato. Apra Safari e incolli il link.",
+  "who": "Chiama",
+  "title": "Chiamata tradotta",
+  "app": "Apri in TalkyTrip",
+  "web": "Ho almeno 18 anni e accetto, collega nel browser",
+  "get": "Scarica TalkyTrip",
+  "noapp": "L’app non si è aperta? Non è ancora nell’App Store, continui nel browser.",
+  "spoken": "Lingua della chiamata",
+  "mine": "Parlo",
+  "trust": ["Niente da installare, nessuna registrazione", "Lei non paga nulla, paga solo chi chiama", "La connessione è cifrata. Non conserviamo né l’audio né il testo, la trascrizione resta sul telefono di chi chiama"],
+  "operator": "Gestore",
+  "intro": "La chiama una persona che non parla la sua lingua. Parli la sua lingua, l’altra persona sentirà la traduzione. Lei sentirà la traduzione di ciò che dice. La voce della traduzione è artificiale.",
+  "privacy": "Toccando accetta: la sua voce passa dal nostro server al telefono di chi chiama, dove viene trascritta e tradotta, anche con Google. La traduzione è fatta da una macchina e può contenere errori. Non registriamo la chiamata.",
+  "join": "Ho almeno 18 anni e accetto, avvia la chiamata",
+  "speak": "Parli, sto ascoltando",
+  "wait": "Attenda, è in corso la traduzione",
+  "turnFree": "Tenga premuto e parli",
+  "turnTalk": "Parli, poi rilasci",
+  "turnListen": "L’altra persona sta parlando",
+  "turnWait": "Traduzione in corso…",
+  "turnTheirs": "Ora tocca all’altra persona",
+  "waiting": "In attesa dell’altra persona…",
+  "ended": "La chiamata è terminata",
+  "invalid": "Il link non è più valido. Ne chieda uno nuovo.",
+  "mic": "Consenta il microfono e riprovi. Se non funziona, apra il link in Safari o Chrome.",
+  "end": "Termina",
+  "again": "Connessione persa, mi ricollego…",
+  "why": "Motivo della chiamata",
+  "note": "Scritto da chi chiama, tradotto da una macchina.",
+  "policy": "Informativa sulla privacy (in inglese)",
+  "safe": "Non vuole parlare? Chiuda semplicemente la pagina. Non comunichi mai password o numeri di carta."
+ },
+ "tr": {
+  "safari": "Safari’de aç",
+  "asking": "Mikrofona izin verin, bağlanıyor…",
+  "copy": "Bağlantıyı Safari için kopyala",
+  "copied": "Kopyalandı. Safari’yi açıp bağlantıyı yapıştırın.",
+  "who": "Arayan",
+  "title": "Çevirili görüşme",
+  "app": "TalkyTrip’te aç",
+  "web": "18 yaşındayım veya daha büyüğüm ve kabul ediyorum, tarayıcıda bağlan",
+  "get": "TalkyTrip’i indir",
+  "noapp": "Uygulama açılmadı mı? Henüz App Store’da değil, tarayıcıda devam edin.",
+  "spoken": "Görüşme dili",
+  "mine": "Konuştuğum dil",
+  "trust": ["Yükleme yok, kayıt yok", "Siz ödemezsiniz, yalnızca arayan öder", "Bağlantı şifrelidir. Ne sesi ne metni saklarız, döküm arayanın telefonunda kalır"],
+  "operator": "İşleten",
+  "intro": "Dilinizi konuşmayan biri sizi arıyor. Kendi dilinizi konuşun, o çeviriyi duyar. Siz de onun sözlerinin çevirisini duyarsınız. Çeviriyi okuyan ses yapaydır.",
+  "privacy": "Dokunarak kabul edersiniz: sesiniz sunucumuz üzerinden arayanın telefonuna gider, orada yazıya dökülür ve Google ile de çevrilir. Çeviriyi makine yapar ve hatalı olabilir. Görüşmeyi kaydetmiyoruz.",
+  "join": "18 yaşındayım veya daha büyüğüm ve kabul ediyorum, aramayı bağla",
+  "speak": "Konuşun, dinliyorum",
+  "wait": "Bekleyin, çeviri okunuyor",
+  "turnFree": "Basılı tutun ve konuşun",
+  "turnTalk": "Konuşun, sonra bırakın",
+  "turnListen": "Diğer kişi konuşuyor",
+  "turnWait": "Çevriliyor…",
+  "turnTheirs": "Sıra diğer kişide",
+  "waiting": "Diğer kişi bekleniyor…",
+  "ended": "Görüşme bitti",
+  "invalid": "Bağlantı artık geçerli değil. Yenisini isteyin.",
+  "mic": "Mikrofona izin verin ve yeniden deneyin. Olmazsa bağlantıyı Safari veya Chrome’da açın.",
+  "end": "Bitir",
+  "again": "Bağlantı koptu, yeniden bağlanıyor…",
+  "why": "Arama nedeni",
+  "note": "Arayan yazdı, makine çevirdi.",
+  "policy": "Gizlilik politikası (İngilizce)",
+  "safe": "Konuşmak istemiyor musunuz? Sayfayı kapatmanız yeterli. Şifre veya kart numarası asla paylaşmayın."
+ },
+ "ar": {
+  "safari": "فتح في Safari",
+  "asking": "اسمح باستخدام الميكروفون، جارٍ الاتصال…",
+  "copy": "نسخ الرابط لمتصفح Safari",
+  "copied": "تم النسخ. افتح Safari والصق الرابط.",
+  "who": "المتصل",
+  "title": "مكالمة مترجمة",
+  "app": "فتح في TalkyTrip",
+  "web": "عمري 18 عامًا أو أكثر وأوافق، الاتصال عبر المتصفح",
+  "get": "تنزيل TalkyTrip",
+  "noapp": "لم يفتح التطبيق؟ لم يتوفر بعد في App Store، تابع في المتصفح.",
+  "spoken": "لغة المكالمة",
+  "mine": "أتحدث",
+  "trust": ["لا تثبيت ولا تسجيل", "لن تدفع شيئًا، المتصل وحده يدفع", "الاتصال مشفّر. لا نحتفظ بالصوت ولا بالنص، ويبقى النص المكتوب في هاتف المتصل"],
+  "operator": "الجهة المشغّلة",
+  "intro": "يتصل بك شخص لا يتحدث لغتك. تحدث بلغتك وسيسمع الترجمة، وستسمع أنت ترجمة كلامه. صوت الترجمة اصطناعي.",
+  "privacy": "بالضغط فإنك توافق: يمر صوتك عبر خادمنا إلى هاتف المتصل، وهناك يحوَّل إلى نص ويُترجم، بما في ذلك عبر Google. الترجمة آلية وقد تكون خاطئة. نحن لا نسجل المكالمة.",
+  "join": "عمري 18 عامًا أو أكثر وأوافق، بدء المكالمة",
+  "speak": "تكلم، أنا أستمع",
+  "wait": "انتظر، يتم تشغيل الترجمة",
+  "turnFree": "اضغط مطولًا وتكلم",
+  "turnTalk": "تكلم ثم ارفع إصبعك",
+  "turnListen": "الطرف الآخر يتكلم",
+  "turnWait": "جارٍ الترجمة…",
+  "turnTheirs": "الدور الآن للطرف الآخر",
+  "waiting": "في انتظار الطرف الآخر…",
+  "ended": "انتهت المكالمة",
+  "invalid": "هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا.",
+  "mic": "اسمح باستخدام الميكروفون وحاول مرة أخرى. إذا لم ينجح ذلك، فافتح الرابط في Safari أو Chrome.",
+  "end": "إنهاء",
+  "again": "انقطع الاتصال، جارٍ إعادة الاتصال…",
+  "why": "سبب الاتصال",
+  "note": "كتبه المتصل وترجمته آلة.",
+  "policy": "سياسة الخصوصية (بالإنجليزية)",
+  "safe": "لا ترغب في التحدث؟ أغلق الصفحة ببساطة. لا تشارك أبدًا كلمات المرور أو أرقام البطاقات."
+ }
+}
+
+const by = id => document.getElementById(id)
+// Číslo hovoru je za křížkem, takže se nikdy nedostane do záznamů serveru.
+const [room, language = ''] = location.hash.slice(1).split('.')
+// Stránka mluví jazykem telefonu, volající mohl zvolit jiný.
+const code = [...navigator.languages.map(item => item.slice(0, 2)), language].find(item => Object.hasOwn(TEXTS, item)) ?? 'en'
+const text = TEXTS[code]
+document.documentElement.lang = code
+by('policy').href = `https://talkytrip-hovory-hl6fnattrq-ew.a.run.app/soukromi/${code}`
+document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr'
+for (const id of ['title', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'join', 'app', 'end']) by(id).textContent = text[id]
+for (const reason of text.trust) by('trust').append(Object.assign(document.createElement('li'), { textContent: reason }))
+
+// Jazyk, kterým má druhý mluvit, může být jiný než jazyk jeho telefonu.
+try { by('spoken').textContent = `${text.spoken}: ${new Intl.DisplayNames([code], { type: 'language' }).of(language)}` } catch { /* neznámý jazyk */ }
+
+// Volající jen odhaduje, kdo to zvedne. Druhý si proto svůj jazyk vybere sám, předvolený je jazyk jeho telefonu.
+const TONGUES = ['bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'hr', 'hu', 'it', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'uk']
+let tongue
+function offer(theirs) {
+  // Vietnamštinu a arabštinu telefon volajícího přepíše jen s modelem, který si předem stáhl.
+  const list = [...new Set([...TONGUES, language])].filter(item => item && item !== theirs)
+  const named = list.map(item => {
+    try { return [item, new Intl.DisplayNames([item], { type: 'language' }).of(item)] } catch { return [item, item] }
+  }).sort((one, two) => one[1].localeCompare(two[1]))
+  by('tongue').replaceChildren(...named.map(([value, name]) => new Option(name, value)))
+  const phone = navigator.languages[0]?.slice(0, 2)
+  tongue = by('tongue').value = list.includes(phone) ? phone : list.includes(language) ? language : list[0]
+  by('mine').firstChild.textContent = text.mine
+  by('mine').hidden = false
+  by('spoken').hidden = true
+}
+by('tongue').onchange = () => {
+  tongue = by('tongue').value
+  if (socket?.readyState === 1) socket.send(JSON.stringify({ type: 'language', language: tongue }))
+}
+
+/// Odkaz do App Storu, doplnit po vydání. Prázdný = appka ke stažení ještě není.
+const STORE = ''
+// Appka je jen pro iPhone. Kdo ji má, tomu přepíše řeč přímo telefon. Cizí člověk ji většinou nemá, proto je až druhá.
+if (/iPhone/.test(navigator.userAgent)) {
+  by('app').href = `talkytrip://hovor?${room}.${language}`
+  by('app').hidden = false
+  // Dokud appka není v obchodě, má ji jen málokdo: tlačítko nesmí vypadat jako hlavní.
+  if (!STORE) by('app').className = 'second'
+  by('join').textContent = text.web
+  if (STORE) {
+    by('get').innerHTML = '<a></a>'
+    Object.assign(by('get').firstChild, { href: STORE, textContent: text.get })
+    by('get').hidden = false
+  }
+}
+// Když se appka neotevře, stránka zůstane vidět a řekne, co dál.
+by('app').onclick = () => setTimeout(() => {
+  if (document.hidden || STORE) return
+  by('get').textContent = text.noapp
+  by('get').hidden = false
+}, 2000)
+
+const address = 'wss://talkytrip-hovory-hl6fnattrq-ew.a.run.app/hovor'
+let socket, audio, stream, key = null, here = false, over = false, playing = false, tries = 0
+/// Kdo je na řadě, říká server. null = volající má starší appku a mluví se bez střídání.
+let turn = null, held = false, whole = false
+const queue = []
+/// Poslední vteřina před stiskem pruhu. Zůstává ve stránce a odejde, jen když člověk pruh opravdu stiskne.
+let lead = []
+
+function show(name) {
+  by('state').textContent = text[name]
+  by('state').className = name === 'speak' ? 'speak' : ''
+  by('state').hidden = false
+}
+function refresh() {
+  if (over) return
+  const linked = socket?.readyState === 1 && here, name = held ? 'talk' : turn
+  by('bar').hidden = !linked || !turn
+  // Uprostřed věty by se změna jazyka ztratila.
+  by('tongue').disabled = linked && name !== 'free' && name !== 'theirs'
+  by('state').hidden = linked && Boolean(turn)
+  if (!linked) return show(socket?.readyState === 1 ? 'waiting' : 'again')
+  if (!turn) return show(playing ? 'wait' : 'speak')
+  by('bar').className = name
+  by('bar').textContent = text[`turn${name[0].toUpperCase()}${name.slice(1)}`]
+}
+const tell = type => { if (socket?.readyState === 1) socket.send(JSON.stringify({ type })) }
+function hold() {
+  if (turn !== 'free' || held || playing) return
+  held = true
+  tell('hold')
+  if (socket?.readyState === 1) for (const data of lead.splice(0)) socket.send(data)
+  refresh()
+}
+// Konec posledního slova je ještě na cestě z mikrofonu.
+function release() {
+  if (!held) return
+  setTimeout(() => {
+    if (!held) return
+    held = false
+    if (turn === 'free' || turn === 'talk') turn = 'wait'
+    tell('release')
+    refresh()
+  }, 250)
+}
+// Slovo se předá, až druhý celý překlad doslechl.
+function settle() {
+  if (!whole || playing || queue.length) return
+  whole = false
+  tell('heard')
+}
+
+function finish(name) {
+  over = true
+  by('lines').before(by('state'))
+  show(name)
+  by('before').hidden = by('mine').hidden = by('bar').hidden = by('end').hidden = true
+  stream?.getTracks().forEach(track => track.stop())
+  audio?.close()
+  socket?.close()
+}
+
+// Důvod hovoru je na serveru jen po dobu platnosti odkazu. Zároveň se hned pozná odkaz, který už neplatí.
+function ask() {
+  const question = new WebSocket(address)
+  question.onopen = () => question.send(JSON.stringify({ room, ask: true }))
+  question.onmessage = ({ data }) => {
+    const message = JSON.parse(data)
+    question.close()
+    // Mezitím už mohl hovor potvrdit.
+    if (socket || over) return
+    if (message.type === 'end') return finish('invalid')
+    if (message.theirs) offer(message.theirs)
+    // Text od volajícího se vkládá jen jako text, nikdy jako kód stránky.
+    for (const [label, place, words] of [['who', 'caller', message.name], ['why', 'said', message.reason]]) {
+      by(place).textContent = words ?? ''
+      by(label).hidden = by(place).hidden = !words
+      if (words) by('reason').hidden = false
+    }
+  }
+}
+
+function connect() {
+  socket = new WebSocket(address)
+  socket.binaryType = 'arraybuffer'
+  socket.onopen = () => socket.send(JSON.stringify({ room, key, agree: true, turns: true, language: tongue }))
+  socket.onmessage = ({ data }) => {
+    if (typeof data !== 'string') {
+      queue.push(data)
+      return play()
+    }
+    const message = JSON.parse(data)
+    if (message.type === 'in') { key = message.key; here = message.here; tries = 0 }
+    if (message.type === 'other') { here = message.here; if (!here) { turn = null; held = whole = false } }
+    if (message.type === 'turn') {
+      turn = message.turn
+      if (turn !== 'free' && turn !== 'talk') held = false
+    }
+    if (message.type === 'done') { whole = true; settle() }
+    if (message.type === 'end') return finish(message.reason === 'neplati' ? 'invalid' : 'ended')
+    if (message.type === 'text') {
+      // Každý má velké to, čemu rozumí, a pod tím to samé v jazyce druhého.
+      const { text: translation, original = '', mine } = message, line = document.createElement('p')
+      const add = (kind, words) => words && line.append(Object.assign(document.createElement(kind), { textContent: words, dir: 'auto' }))
+      add('span', mine ? original : translation)
+      add('small', mine ? translation : original)
+      if (!mine) by('lines').querySelector('.new')?.classList.remove('new')
+      line.className = mine ? 'mine' : 'new'
+      by('lines').append(line)
+      by('lines').scrollTop = by('lines').scrollHeight
+    }
+    refresh()
+  }
+  socket.onclose = () => {
+    if (over) return
+    turn = null
+    held = whole = false
+    refresh()
+    if (++tries > 20) return finish('ended')
+    setTimeout(connect, Math.min(5000, 500 * tries))
+  }
+}
+
+async function play() {
+  if (playing || over) return
+  playing = true
+  refresh()
+  while (queue.length && !over) {
+    try {
+      const sound = await audio.decodeAudioData(queue.shift())
+      await new Promise(done => {
+        const source = audio.createBufferSource()
+        source.buffer = sound
+        source.connect(audio.destination)
+        source.onended = done
+        source.start()
+        // Zamčený telefon konec neohlásí.
+        setTimeout(done, sound.duration * 1000 + 1500)
+      })
+    } catch { /* poškozený zvuk, text je vidět */ }
+  }
+  // Dozvuk z reproduktoru se nesmí poslat jako řeč.
+  await new Promise(done => setTimeout(done, 250))
+  playing = false
+  if (queue.length) return play()
+  refresh()
+  settle()
+}
+
+// Převede zvuk na 16 kHz a posílá ho po desetině vteřiny.
+const WORKLET = `registerProcessor('mic', class extends AudioWorkletProcessor {
+  constructor() { super(); this.out = new Int16Array(1600); this.count = 0; this.sum = 0; this.parts = 0; this.place = 0 }
+  process([input]) {
+    const samples = input[0]
+    if (!samples) return true
+    for (const sample of samples) {
+      this.sum += sample; this.parts++; this.place += 16000
+      if (this.place < sampleRate) continue
+      this.place -= sampleRate
+      this.out[this.count++] = Math.max(-1, Math.min(1, this.sum / this.parts)) * 32767
+      this.sum = this.parts = 0
+      if (this.count === 1600) { this.port.postMessage(this.out.slice().buffer); this.count = 0 }
+    }
+    return true
+  }
+})`
+
+by('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href) } catch { return }
+  by('copy').textContent = text.copied
+}
+
+by('join').onclick = async () => {
+  by('join').disabled = true
+  by('state').hidden = true
+  // Co se děje, musí být vidět hned pod tlačítkem, jinak to vypadá, že nic nereaguje.
+  by('join').after(by('state'))
+  show('asking')
+  const tell = () => {
+    show('mic')
+    // Prohlížeč uvnitř jiné appky mikrofon nepustí, odkaz jde přenést jinam.
+    by('copy').textContent = text.copy
+    by('copy').hidden = false
+    // Adresa x-safari-https otevře stránku rovnou v Safari (iOS 17 a novější, Apple ji nepopisuje). Kopie zůstává jako záloha.
+    if (/iPhone/.test(navigator.userAgent) && location.protocol === 'https:') {
+      by('safari').textContent = text.safari
+      by('safari').href = `x-safari-${location.href}`
+      by('safari').hidden = false
+    }
+    by('state').scrollIntoView({ block: 'center' })
+  }
+  // Safari se na mikrofon občas vůbec nezeptá a jen čeká.
+  const slow = setTimeout(tell, 8000)
+  try {
+    // Zvuk se musí povolit přímo klepnutím, jinak ho Safari nepustí.
+    audio = new (window.AudioContext ?? window.webkitAudioContext)()
+    audio.resume()
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
+    await audio.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })))
+  } catch {
+    stream?.getTracks().forEach(track => track.stop())
+    audio?.close()
+    clearTimeout(slow)
+    tell()
+    by('join').disabled = false
+    return
+  }
+  clearTimeout(slow)
+  by('lines').before(by('state'))
+  by('state').hidden = true
+  const mic = new AudioWorkletNode(audio, 'mic', { numberOfOutputs: 0 })
+  audio.createMediaStreamSource(stream).connect(mic)
+  mic.port.onmessage = ({ data }) => {
+    if (turn && !held) lead = turn === 'free' && !playing ? [...lead, data].slice(-10) : []
+    if ((turn ? held : here && !playing) && socket?.readyState === 1 && socket.bufferedAmount < 200000) socket.send(data)
+  }
+  by('before').hidden = true
+  document.body.className = 'call'
+  by('bar').before(by('mine'))
+  by('lines').hidden = by('by').hidden = by('end').hidden = false
+  awake()
+  connect()
+  refresh()
+}
+by('bar').onpointerdown = event => {
+  event.preventDefault()
+  by('bar').setPointerCapture(event.pointerId)
+  hold()
+}
+by('bar').onpointerup = by('bar').onpointercancel = by('bar').onblur = release
+by('bar').oncontextmenu = event => event.preventDefault()
+by('bar').onkeydown = ({ key, repeat }) => { if (!repeat && (key === ' ' || key === 'Enter')) hold() }
+by('bar').onkeyup = ({ key }) => { if (key === ' ' || key === 'Enter') release() }
+by('end').onclick = () => {
+  if (socket?.readyState === 1) socket.send('{"type":"end"}')
+  finish('ended')
+}
+
+// Zhasnutý displej by hovor přerušil.
+const awake = () => navigator.wakeLock?.request('screen').catch(() => {})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || over || !stream) return
+  awake()
+  audio?.resume()
+})
+if (room) ask(); else finish('invalid')
+</script>
+</body>
+</html>
