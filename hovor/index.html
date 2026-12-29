@@ -546,7 +546,7 @@ function offer(theirs) {
   }).sort((one, two) => one[1].localeCompare(two[1]))
   by('tongue').replaceChildren(...named.map(([value, name]) => new Option(name, value)))
   const phone = navigator.languages[0]?.slice(0, 2)
-  tongue = by('tongue').value = list.includes(phone) ? phone : list.includes(language) ? language : list[0]
+  tongue = by('tongue').value = list.includes(phone) ? phone : list.includes(language) ? language : list.includes('en') ? 'en' : list[0]
   by('mine').firstChild.textContent = text.mine
   by('mine').hidden = false
   by('spoken').hidden = true
