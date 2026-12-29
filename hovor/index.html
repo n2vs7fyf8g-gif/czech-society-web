@@ -579,7 +579,10 @@ by('app').onclick = () => setTimeout(() => {
 
 const address = 'wss://talkytrip-hovory-hl6fnattrq-ew.a.run.app/hovor'
 const door = group ? address.replace(/hovor$/, 'mistnost') : address
-let socket, audio, stream, key = null, here = false, over = false, playing = false, tries = 0
+// Klíč místa přežije obnovení stránky, host se pak nezapočítá znovu.
+const seat = `talkytrip.${room}`
+const remembered = () => { try { return sessionStorage.getItem(seat) } catch { return null } }
+let socket, audio, stream, key = remembered(), here = false, over = false, playing = false, tries = 0
 /// Kdo je na řadě, říká server. null = volající má starší appku a mluví se bez střídání.
 let turn = null, held = false, whole = false
 let mine = null, speaker = null, closed = false
@@ -722,7 +725,7 @@ function connect() {
       return play()
     }
     const message = JSON.parse(data)
-    if (message.type === 'in') { key = message.key; here = message.here; mine = message.id; tries = 0; closed = false }
+    if (message.type === 'in') { key = message.key; try { sessionStorage.setItem(seat, key) } catch {} here = message.here; mine = message.id; tries = 0; closed = false }
     if (message.type === 'closed') closed = true
     if (message.type === 'queue') {
       by('queue').textContent = `⏳ ${text.inline}: ${message.ids.map((id, place) => `${place + 1}. ${people.find(person => person.id === id)?.name || '…'}`).join(', ')}`
