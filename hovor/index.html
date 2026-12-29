@@ -469,6 +469,7 @@ const TEXTS = {
 const by = id => document.getElementById(id)
 // Číslo hovoru je za křížkem, takže se nikdy nedostane do záznamů serveru.
 const [room, language = ''] = location.hash.slice(1).split('.')
+const again = location.hash.endsWith('.s')
 // Stránka mluví jazykem telefonu, volající mohl zvolit jiný.
 const code = [...navigator.languages.map(item => item.slice(0, 2)), language].find(item => Object.hasOwn(TEXTS, item)) ?? 'en'
 const text = TEXTS[code]
@@ -709,7 +710,8 @@ by('join').onclick = async () => {
     // Adresa x-safari-https otevře stránku rovnou v Safari (iOS 17 a novější, Apple ji nepopisuje). Kopie zůstává jako záloha.
     if (/iPhone/.test(navigator.userAgent) && location.protocol === 'https:') {
       by('safari').textContent = text.safari
-      by('safari').href = `x-safari-${location.href}`
+      // Značka .s na konci adresy: tahle stránka už do Safari posílala, podruhé to samo nezkouší.
+      by('safari').href = `x-safari-${location.href}${again ? '' : '.s'}`
       by('safari').hidden = false
     }
     by('state').scrollIntoView({ block: 'center' })
@@ -728,6 +730,7 @@ by('join').onclick = async () => {
     clearTimeout(slow)
     tell()
     by('join').disabled = false
+    if (!again && !by('safari').hidden) location.href = by('safari').href
     return
   }
   clearTimeout(slow)
