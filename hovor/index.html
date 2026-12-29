@@ -8,7 +8,10 @@
 <!-- Překladač prohlížeče by přepisoval i věty z hovoru, stránka má texty v jazyce čtenáře sama. -->
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TalkyTrip</title>
+<title>TalkyTrip: online překlad hovoru · online call translator</title>
+<!-- Náhled odkazu ve WhatsAppu a SMS. Jazyk příjemce tu ještě neznáme. -->
+<meta property="og:title" content="TalkyTrip: online překlad hovoru · online call translator">
+<meta property="og:description" content="Není to běžný telefonát: hovor přes internet s překladem. Not a regular phone call: an internet call with translation.">
 <style>
 :root{color-scheme:light dark;--back:light-dark(#fff,#10151b);--text:light-dark(#14202c,#edf2f7);--soft:light-dark(#566472,#a3b0bd);--blue:#0a63c9;--box:light-dark(#eaf2fd,#1a2531)}
 *{box-sizing:border-box}
@@ -74,7 +77,7 @@ const TEXTS = {
   "copy": "Zkopírovat odkaz pro Safari",
   "copied": "Zkopírováno. Otevřete Safari a odkaz vložte.",
   "who": "Volá",
-  "title": "Hovor s překladem",
+  "title": "Online překlad hovoru",
   "app": "Otevřít v TalkyTrip",
   "web": "Je mi 18 let a souhlasím, spojit hovor v prohlížeči",
   "get": "Stáhnout TalkyTrip",
@@ -110,7 +113,7 @@ const TEXTS = {
   "copy": "Copy the link for Safari",
   "copied": "Copied. Open Safari and paste the link.",
   "who": "Caller",
-  "title": "Translated call",
+  "title": "Online call translation",
   "app": "Open in TalkyTrip",
   "web": "I am 18 or over and I agree, connect in the browser",
   "get": "Download TalkyTrip",
@@ -146,7 +149,7 @@ const TEXTS = {
   "copy": "Link für Safari kopieren",
   "copied": "Kopiert. Öffnen Sie Safari und fügen Sie den Link ein.",
   "who": "Es ruft an",
-  "title": "Anruf mit Übersetzung",
+  "title": "Online-Übersetzung von Anrufen",
   "app": "In TalkyTrip öffnen",
   "web": "Ich bin mindestens 18 und einverstanden, im Browser verbinden",
   "get": "TalkyTrip laden",
@@ -182,7 +185,7 @@ const TEXTS = {
   "copy": "Skopiuj link do Safari",
   "copied": "Skopiowano. Proszę otworzyć Safari i wkleić link.",
   "who": "Dzwoni",
-  "title": "Rozmowa z tłumaczeniem",
+  "title": "Tłumaczenie rozmów online",
   "app": "Otwórz w TalkyTrip",
   "web": "Mam ukończone 18 lat i zgadzam się, połącz w przeglądarce",
   "get": "Pobierz TalkyTrip",
@@ -218,7 +221,7 @@ const TEXTS = {
   "copy": "Скопіювати посилання для Safari",
   "copied": "Скопійовано. Відкрийте Safari і вставте посилання.",
   "who": "Дзвонить",
-  "title": "Дзвінок із перекладом",
+  "title": "Онлайн-переклад дзвінка",
   "app": "Відкрити в TalkyTrip",
   "web": "Мені є 18 років, погоджуюся, з’єднати в браузері",
   "get": "Завантажити TalkyTrip",
@@ -254,7 +257,7 @@ const TEXTS = {
   "copy": "Copier le lien pour Safari",
   "copied": "Copié. Ouvrez Safari et collez le lien.",
   "who": "Appelant",
-  "title": "Appel traduit",
+  "title": "Traduction d’appel en ligne",
   "app": "Ouvrir dans TalkyTrip",
   "web": "J’ai 18 ans ou plus et j’accepte, appeler dans le navigateur",
   "get": "Télécharger TalkyTrip",
@@ -290,7 +293,7 @@ const TEXTS = {
   "copy": "Скопировать ссылку для Safari",
   "copied": "Скопировано. Откройте Safari и вставьте ссылку.",
   "who": "Звонит",
-  "title": "Звонок с переводом",
+  "title": "Онлайн-перевод звонка",
   "app": "Открыть в TalkyTrip",
   "web": "Мне есть 18 лет, соглашаюсь, соединить в браузере",
   "get": "Скачать TalkyTrip",
@@ -326,7 +329,7 @@ const TEXTS = {
   "copy": "Copiar el enlace para Safari",
   "copied": "Copiado. Abra Safari y pegue el enlace.",
   "who": "Llama",
-  "title": "Llamada con traducción",
+  "title": "Traducción de llamadas en línea",
   "app": "Abrir en TalkyTrip",
   "web": "Tengo 18 años o más y acepto, conectar en el navegador",
   "get": "Descargar TalkyTrip",
@@ -362,7 +365,7 @@ const TEXTS = {
   "copy": "Copia il link per Safari",
   "copied": "Copiato. Apra Safari e incolli il link.",
   "who": "Chiama",
-  "title": "Chiamata tradotta",
+  "title": "Traduzione di chiamate online",
   "app": "Apri in TalkyTrip",
   "web": "Ho almeno 18 anni e accetto, collega nel browser",
   "get": "Scarica TalkyTrip",
@@ -398,7 +401,7 @@ const TEXTS = {
   "copy": "Bağlantıyı Safari için kopyala",
   "copied": "Kopyalandı. Safari’yi açıp bağlantıyı yapıştırın.",
   "who": "Arayan",
-  "title": "Çevirili görüşme",
+  "title": "Çevrim içi arama çevirisi",
   "app": "TalkyTrip’te aç",
   "web": "18 yaşındayım veya daha büyüğüm ve kabul ediyorum, tarayıcıda bağlan",
   "get": "TalkyTrip’i indir",
@@ -434,7 +437,7 @@ const TEXTS = {
   "copy": "نسخ الرابط لمتصفح Safari",
   "copied": "تم النسخ. افتح Safari والصق الرابط.",
   "who": "المتصل",
-  "title": "مكالمة مترجمة",
+  "title": "ترجمة المكالمات عبر الإنترنت",
   "app": "فتح في TalkyTrip",
   "web": "عمري 18 عامًا أو أكثر وأوافق، الاتصال عبر المتصفح",
   "get": "تنزيل TalkyTrip",
@@ -474,6 +477,7 @@ const again = location.hash.endsWith('.s')
 const code = [...navigator.languages.map(item => item.slice(0, 2)), language].find(item => Object.hasOwn(TEXTS, item)) ?? 'en'
 const text = TEXTS[code]
 document.documentElement.lang = code
+document.title = `TalkyTrip: ${text.title}`
 by('policy').href = `https://talkytrip-hovory-hl6fnattrq-ew.a.run.app/soukromi/${code}`
 document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr'
 for (const id of ['title', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'join', 'app', 'end']) by(id).textContent = text[id]
