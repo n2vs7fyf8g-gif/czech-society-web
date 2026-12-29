@@ -41,6 +41,7 @@ button{font:600 21px system-ui;padding:18px;border:0;border-radius:16px;backgrou
 #get{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--box)}
 #get a{display:block;margin-top:8px;font-weight:600;color:var(--blue)}
 #join{margin:14px 0 4px}
+#devices{display:block;text-align:center}
 /* V hovoru se stránka neposouvá, jen přepis. Nejnovější věta je největší. */
 .call{height:100dvh}
 .call main{min-height:0;gap:12px;padding:16px 20px}
@@ -77,7 +78,7 @@ details p,details small{display:block;margin-bottom:12px}
 <button id="end" hidden></button>
 <svg id="art" viewBox="0 0 320 150" role="img" aria-hidden="true" font-family="system-ui,sans-serif"><g transform="translate(14,8)"><rect width="74" height="134" rx="15" fill="#14202c"/><rect x="5" y="5" width="64" height="124" rx="11" fill="#0a63c9"/><rect x="25" y="9" width="24" height="7" rx="3.5" fill="#14202c"/><circle cx="37" cy="52" r="15" fill="#fff"/><path d="M13 100c2-17 12-26 24-26s22 9 24 26z" fill="#fff"/><rect x="14" y="106" width="46" height="17" rx="8.5" fill="#fff"/><text x="37" y="118.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14202c">Ahoj!</text></g><g transform="translate(232,8)"><rect width="74" height="134" rx="15" fill="#14202c"/><rect x="5" y="5" width="64" height="124" rx="11" fill="#1b7f3b"/><rect x="25" y="9" width="24" height="7" rx="3.5" fill="#14202c"/><circle cx="37" cy="52" r="15" fill="#fff"/><path d="M13 100c2-17 12-26 24-26s22 9 24 26z" fill="#fff"/><rect x="14" y="106" width="46" height="17" rx="8.5" fill="#fff"/><text x="37" y="118.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14202c">Hello!</text></g><g fill="none" stroke="#f08a1d" stroke-width="5" stroke-linecap="round"><path d="M104 56h104m-13-12 13 12-13 12"/><path d="M216 98H112m13-12-13 12 13 12"/></g><circle cx="160" cy="77" r="21" fill="#f08a1d"/><text x="160" y="83" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">A⇄Я</text></svg>
 <h1 id="title"></h1>
-<section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="spoken"></p><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="agree"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><details><summary id="more"></summary><p id="intro"></p><small id="privacy"></small><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></details></section>
+<section id="before"><div id="reason" hidden><small id="who"></small><p id="caller" dir="auto"></p><small id="why"></small><p id="said" dir="auto"></p><small id="note"></small></div><p id="spoken"></p><label id="mine" hidden><span></span><select id="tongue"></select></label><small id="agree"></small> <small><a id="policy" href="/soukromi" target="_blank" rel="noopener"></a></small><button id="join"></button><small id="devices"></small><a id="safari" hidden></a><button id="copy" hidden></button><a id="app" hidden></a><p id="get" hidden></p><details><summary id="more"></summary><p id="intro"></p><small id="privacy"></small><ul id="trust"></ul><p id="safe"></p><small><span id="operator"></span>: Czech-society s.r.o., IČO 23252642, Na Vyhlídce 873, 336 01 Blovice, Czech Republic, <a href="mailto:TalkyTrip@czech-society.com">TalkyTrip@czech-society.com</a></small></details></section>
 <div id="state" role="status" hidden></div>
 <div id="lines" aria-live="polite" hidden></div>
 <small id="by" hidden>powered by Google Translate</small>
@@ -116,7 +117,7 @@ const TEXTS = {
   "ended": "Hovor ukončen",
   "invalid": "Odkaz už neplatí. Požádejte o nový.",
   "mic": "Povolte mikrofon a zkuste to znovu. Pokud to nejde, otevřete odkaz v Safari nebo v Chromu.",
-  "end": "Ukončit hovor", "sure": "Potvrdit konec",
+  "end": "Ukončit hovor", "sure": "Potvrdit konec", "devices": "Jde to i na počítači nebo tabletu. Stačí povolit mikrofon.",
   "again": "Spojení vypadlo, připojuji znovu…",
   "why": "Proč vám volá",
   "note": "Napsal volající, přeložil stroj.",
@@ -153,7 +154,7 @@ const TEXTS = {
   "ended": "The call has ended",
   "invalid": "This link is no longer valid. Ask for a new one.",
   "mic": "Allow the microphone and try again. If it does not work, open the link in Safari or Chrome.",
-  "end": "End call", "sure": "Confirm end",
+  "end": "End call", "sure": "Confirm end", "devices": "It also works on a computer or tablet. Just allow the microphone.",
   "again": "Connection lost, reconnecting…",
   "why": "Why they are calling",
   "note": "Written by the caller, translated by a machine.",
@@ -190,7 +191,7 @@ const TEXTS = {
   "ended": "Der Anruf ist beendet",
   "invalid": "Der Link ist nicht mehr gültig. Bitten Sie um einen neuen.",
   "mic": "Erlauben Sie das Mikrofon und versuchen Sie es erneut. Wenn es nicht geht, öffnen Sie den Link in Safari oder Chrome.",
-  "end": "Anruf beenden", "sure": "Ende bestätigen",
+  "end": "Anruf beenden", "sure": "Ende bestätigen", "devices": "Es geht auch am Computer oder Tablet. Erlaube nur das Mikrofon.",
   "again": "Verbindung verloren, ich verbinde neu…",
   "why": "Grund des Anrufs",
   "note": "Von der anrufenden Person geschrieben, maschinell übersetzt.",
@@ -227,7 +228,7 @@ const TEXTS = {
   "ended": "Rozmowa zakończona",
   "invalid": "Link jest już nieważny. Proszę poprosić o nowy.",
   "mic": "Proszę zezwolić na mikrofon i spróbować ponownie. Jeśli to nie działa, proszę otworzyć link w Safari lub Chrome.",
-  "end": "Zakończ rozmowę", "sure": "Potwierdź koniec",
+  "end": "Zakończ rozmowę", "sure": "Potwierdź koniec", "devices": "Działa też na komputerze i tablecie. Wystarczy zezwolić na mikrofon.",
   "again": "Utracono połączenie, łączę ponownie…",
   "why": "Powód rozmowy",
   "note": "Napisane przez dzwoniącego, przetłumaczone maszynowo.",
@@ -264,7 +265,7 @@ const TEXTS = {
   "ended": "Дзвінок завершено",
   "invalid": "Посилання вже не діє. Попросіть нове.",
   "mic": "Дозвольте мікрофон і спробуйте ще раз. Якщо не вдається, відкрийте посилання в Safari або Chrome.",
-  "end": "Завершити дзвінок", "sure": "Підтвердити завершення",
+  "end": "Завершити дзвінок", "sure": "Підтвердити завершення", "devices": "Працює також на комп’ютері чи планшеті. Лише дозвольте мікрофон.",
   "again": "Зв’язок утрачено, підключаюся знову…",
   "why": "Причина дзвінка",
   "note": "Написав той, хто дзвонить, переклала машина.",
@@ -301,7 +302,7 @@ const TEXTS = {
   "ended": "L’appel est terminé",
   "invalid": "Ce lien n’est plus valable. Demandez-en un nouveau.",
   "mic": "Autorisez le micro et réessayez. Si cela ne marche pas, ouvrez le lien dans Safari ou Chrome.",
-  "end": "Terminer l’appel", "sure": "Confirmer la fin",
+  "end": "Terminer l’appel", "sure": "Confirmer la fin", "devices": "Fonctionne aussi sur ordinateur ou tablette. Autorisez simplement le micro.",
   "again": "Connexion perdue, reconnexion…",
   "why": "Motif de l’appel",
   "note": "Écrit par l’appelant, traduit par une machine.",
@@ -338,7 +339,7 @@ const TEXTS = {
   "ended": "Звонок завершён",
   "invalid": "Ссылка больше не действует. Попросите новую.",
   "mic": "Разрешите микрофон и попробуйте снова. Если не получается, откройте ссылку в Safari или Chrome.",
-  "end": "Завершить звонок", "sure": "Подтвердить завершение",
+  "end": "Завершить звонок", "sure": "Подтвердить завершение", "devices": "Работает также на компьютере или планшете. Просто разрешите микрофон.",
   "again": "Связь потеряна, подключаюсь снова…",
   "why": "Причина звонка",
   "note": "Написал звонящий, перевела машина.",
@@ -375,7 +376,7 @@ const TEXTS = {
   "ended": "La llamada ha terminado",
   "invalid": "El enlace ya no es válido. Pida uno nuevo.",
   "mic": "Permita el micrófono e inténtelo de nuevo. Si no funciona, abra el enlace en Safari o Chrome.",
-  "end": "Terminar la llamada", "sure": "Confirmar el fin",
+  "end": "Terminar la llamada", "sure": "Confirmar el fin", "devices": "También funciona en ordenador o tableta. Solo permite el micrófono.",
   "again": "Conexión perdida, volviendo a conectar…",
   "why": "Motivo de la llamada",
   "note": "Escrito por quien llama, traducido por una máquina.",
@@ -412,7 +413,7 @@ const TEXTS = {
   "ended": "La chiamata è terminata",
   "invalid": "Il link non è più valido. Ne chieda uno nuovo.",
   "mic": "Consenta il microfono e riprovi. Se non funziona, apra il link in Safari o Chrome.",
-  "end": "Termina la chiamata", "sure": "Conferma la fine",
+  "end": "Termina la chiamata", "sure": "Conferma la fine", "devices": "Funziona anche su computer o tablet. Basta consentire il microfono.",
   "again": "Connessione persa, mi ricollego…",
   "why": "Motivo della chiamata",
   "note": "Scritto da chi chiama, tradotto da una macchina.",
@@ -449,7 +450,7 @@ const TEXTS = {
   "ended": "Görüşme bitti",
   "invalid": "Bağlantı artık geçerli değil. Yenisini isteyin.",
   "mic": "Mikrofona izin verin ve yeniden deneyin. Olmazsa bağlantıyı Safari veya Chrome’da açın.",
-  "end": "Görüşmeyi bitir", "sure": "Bitirmeyi onayla",
+  "end": "Görüşmeyi bitir", "sure": "Bitirmeyi onayla", "devices": "Bilgisayarda veya tablette de çalışır. Mikrofona izin vermeniz yeterli.",
   "again": "Bağlantı koptu, yeniden bağlanıyor…",
   "why": "Arama nedeni",
   "note": "Arayan yazdı, makine çevirdi.",
@@ -486,7 +487,7 @@ const TEXTS = {
   "ended": "انتهت المكالمة",
   "invalid": "هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا.",
   "mic": "اسمح باستخدام الميكروفون وحاول مرة أخرى. إذا لم ينجح ذلك، فافتح الرابط في Safari أو Chrome.",
-  "end": "إنهاء المكالمة", "sure": "تأكيد الإنهاء",
+  "end": "إنهاء المكالمة", "sure": "تأكيد الإنهاء", "devices": "يعمل أيضًا على الكمبيوتر أو الجهاز اللوحي. ما عليك إلا السماح بالميكروفون.",
   "again": "انقطع الاتصال، جارٍ إعادة الاتصال…",
   "why": "سبب الاتصال",
   "note": "كتبه المتصل وترجمته آلة.",
@@ -506,7 +507,7 @@ document.documentElement.lang = code
 document.title = `TalkyTrip: ${text.title}`
 by('policy').href = `https://talkytrip-hovory-hl6fnattrq-ew.a.run.app/soukromi/${code}`
 document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr'
-for (const id of ['title', 'agree', 'more', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'join', 'app', 'end']) by(id).textContent = text[id]
+for (const id of ['title', 'agree', 'more', 'intro', 'privacy', 'policy', 'who', 'why', 'note', 'safe', 'operator', 'devices', 'join', 'app', 'end']) by(id).textContent = text[id]
 for (const reason of text.trust) by('trust').append(Object.assign(document.createElement('li'), { textContent: reason }))
 
 // Jazyk, kterým má druhý mluvit, může být jiný než jazyk jeho telefonu.
