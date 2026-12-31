@@ -547,7 +547,7 @@ for (const reason of text.trust) by('trust').append(Object.assign(document.creat
 try { by('spoken').textContent = `${text.spoken}: ${new Intl.DisplayNames([code], { type: 'language' }).of(language)}` } catch { /* neznámý jazyk */ }
 
 // Volající jen odhaduje, kdo to zvedne. Druhý si proto svůj jazyk vybere sám, předvolený je jazyk jeho telefonu.
-const TONGUES = ['bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'hr', 'hu', 'it', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'uk']
+const TONGUES = ['bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'he', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nb', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'uk', 'zh']
 let tongue
 function offer(theirs) {
   // Vietnamštinu a arabštinu telefon volajícího přepíše jen s modelem, který si předem stáhl.
