@@ -11,7 +11,7 @@ def page(path, lang, title, body, script=''):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w').write(f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TalkyTrip: {E(title)}</title><style>{CSS}</style></head><body><main><p><a href="../">TalkyTrip</a></p>{body}</main>{"<script>"+script+"</script>" if script else ""}</body></html>\n')
 book = json.load(open(app + '/App/Help/help.json'))
-for lang, root in (('cs', 'cs/app/talkytrip'), ('en', 'app/talkytrip')):
+for lang, root in (('cs', 'cs/app/talkytrip'), ('en', 'app/talkytrip'), ('uk', 'uk/app/talkytrip')):
     b = book[lang]
     mail = lambda t: f'<a class="btn" href="mailto:TalkyTrip@czech-society.com?subject=TalkyTrip&amp;body={html.escape(t.replace(" ", "%20"))}">{E(b["write"])}</a>'
     body = f'<h1>{E(b["title"])}</h1><input id="q" type="search" placeholder="{E(b["search"])}" aria-label="{E(b["search"])}">'
